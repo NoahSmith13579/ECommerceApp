@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-ASP.NET Core 9 MVC shop (Identity + optional Google login, EF Core) deployed to Azure App Service.
+ASP.NET Core 10 (net10.0) MVC shop (Identity + optional Google login, EF Core) deployed to Azure App Service.
 It is being extended into a portfolio project: a Python customer-support agent layer plus an
 evaluation harness that measures it. The roadmap is at the bottom.
 
@@ -66,7 +66,11 @@ framework); **swappable LLM provider** interface; **minimal budget** (cheap mode
 deterministic graders first); authorization stays in .NET – the agent acts only with a short-lived
 token for the signed-in user.
 
-0. Groundwork – .NET 9, service layer, ownership fixes, tests, CI, SQLite for dev/test. *(done on `phase-0-groundwork`)*
+Hosting: the .NET app runs on a **Windows** App Service plan. The Python agent service must run on
+**Linux** (Linux App Service plan or Azure Container Apps) – Python on App Service Windows retires
+2027-03-31, and a Windows plan cannot host a Linux app, so it cannot share the existing plan.
+
+0. Groundwork – .NET 10, service layer, ownership fixes, tests, CI, SQLite for dev/test. *(done on `phase-0-groundwork`)*
 1. Domain – order status/history, shipments + tracking, returns/refunds, support tickets, policy docs,
    deterministic seed "worlds", guest demo account.
 2. Agent API in .NET – user-scoped `/api/agent/*` JSON tools, token handshake, Eval-only reset endpoint.
