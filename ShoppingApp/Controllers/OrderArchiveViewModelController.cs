@@ -1,93 +1,57 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using ShoppingApp.Data;
-using ShoppingApp.Helper;
-using ShoppingApp.Models;
 using ShoppingApp.Services;
 using ShoppingApp.ViewModels;
 
 namespace ShoppingApp.Controllers
 {
+    [Authorize]
     public class OrderArchiveViewModelController : Controller
     {
-        private readonly ApplicationDbContext _context;
-        private readonly ShoppingCartService _shoppingCartService;
-        private UserManager<ApplicationUser> _userManager;
+        private const int PageSize = 5;
 
-        public OrderArchiveViewModelController(ApplicationDbContext context,
-            UserManager<ApplicationUser> userManager
-            , IShoppingCartService shoppingCartService)
+        private readonly IOrderService _orderService;
+        private readonly UserManager<ApplicationUser> _userManager;
+
+        public OrderArchiveViewModelController(IOrderService orderService, UserManager<ApplicationUser> userManager)
         {
-            _context = context;
+            _orderService = orderService;
             _userManager = userManager;
-            _shoppingCartService = (ShoppingCartService)shoppingCartService;
         }
 
-
+        private string UserId => _userManager.GetUserId(User)!;
 
         /// <summary>
-        /// Gets OrderArchiveViewModel Index view
+        /// The user's past orders, newest first
         /// </summary>
-        /// <param name="page"></param>
-        /// <returns></returns>
-        [Authorize]
         [HttpGet]
         public async Task<ActionResult> Index(int? page)
         {
-            ApplicationUser user = await _userManager.FindByEmailAsync(User.Identity.Name);
-            string userId = user.Id;
+            var orders = await _orderService.GetOrdersAsync(UserId, page ?? 1, PageSize);
 
-            var OrderList = _context.Orders.Where(o => o != null && o.UserId == userId).OrderByDescending(o => o.OrderDate).Include(o => o.OrderItems);
+            ViewBag.PageSize = PageSize;
+            ViewBag.Page = orders.CurrentPage;
+            ViewBag.TotalPages = orders.TotalPages;
+            ViewBag.HasNext = orders.HasNext;
+            ViewBag.HasPrevious = orders.HasPrevious;
 
-            int pageSize = 5;
-            int pageNumber = page ?? 1;
-
-            var pagedOrderList = new PagedList<Order>(OrderList.ToList(), OrderList.Count(), pageNumber, pageSize);
-            var displayedOrderList = PagedList<Order>.ToPagedList(OrderList, pageNumber, pageSize);
-
-
-
-            ViewBag.PageSize = pageSize;
-            ViewBag.Page = pageNumber;
-            ViewBag.TotalPages = pagedOrderList.TotalPages;
-            ViewBag.HasNext = pagedOrderList.HasNext;
-            ViewBag.HasPrevious = pagedOrderList.HasPrevious;
-
-            var lists = new OrderArchiveViewModel
-            {
-                Orders = displayedOrderList,
-            };
-
-            return await Task.Run(() => View(lists));
-
+            return View(new OrderArchiveViewModel { Orders = orders });
         }
 
         /// <summary>
-        /// Gets Details OrderArchiveViewModel view
+        /// One of the user's orders. Missing orders and other users' orders redirect to the list.
         /// </summary>
-        /// <param name="orderId"></param>
-        /// <returns></returns>
-        [Authorize]
         [HttpGet]
         public async Task<ActionResult> Details(int orderId)
         {
-            ApplicationUser user = await _userManager.FindByEmailAsync(User.Identity.Name);
-            string userId = user.Id;
-
-            Order order = _context.Orders
-                .Where(o => o != null && o.Id == orderId)
-                .Include(o => o.OrderItems)
-                .Include(o => o.Address).FirstOrDefault();
-            if (order.UserId == userId)
+            var order = await _orderService.GetOrderAsync(UserId, orderId);
+            if (order == null)
             {
-                return await Task.Run(() => View(order));
+                return RedirectToAction(nameof(Index));
             }
-            else
-            {
-                return RedirectToAction("Index");
-            }
+            return View(order);
         }
     }
 }

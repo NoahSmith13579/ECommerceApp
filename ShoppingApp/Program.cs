@@ -1,61 +1,41 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 using ShoppingApp.Data;
 using ShoppingApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
 
-var connectionString = builder.Configuration
-    .GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-/*builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        sqlOptions =>
-        {
-            sqlOptions.CommandTimeout(180);
-            sqlOptions.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);
-        }
-    ));*/
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString,
-    sqlOptions =>
-    {
-        sqlOptions.CommandTimeout(180);
-        sqlOptions.EnableRetryOnFailure(
-            maxRetryCount: 5,
-            maxRetryDelay: TimeSpan.FromSeconds(10),
-            errorNumbersToAdd: null
-        );
-    }));
-
-//builder.Services.AddHostedService<KeepAliveService>();
+builder.Services.AddApplicationDatabase(configuration);
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddUserManager<UserManager<ApplicationUser>>();
+    .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
 
+// Google sign-in is optional so the app can run locally, in tests and in evals without OAuth secrets.
+var googleClientId = configuration["Authentication:Google:ClientId"];
+var googleClientSecret = configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrEmpty(googleClientId) && !string.IsNullOrEmpty(googleClientSecret))
+{
+    builder.Services.AddAuthentication()
+        .AddGoogle(googleOptions =>
+        {
+            googleOptions.ClientId = googleClientId;
+            googleOptions.ClientSecret = googleClientSecret;
+        });
+}
 
-
-builder.Services.AddAuthentication()
-    .AddGoogle(googleOptions =>
-    {
-        googleOptions.ClientId = configuration["Authentication:Google:ClientId"];
-        googleOptions.ClientSecret = configuration["Authentication:Google:ClientSecret"];
-    });
-builder.Services.AddDistributedMemoryCache();
-builder.Services.AddTransient<IShoppingCartService, ShoppingCartService>();
-
+builder.Services.AddScoped<IShoppingCartService, ShoppingCartService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IAddressService, AddressService>();
+builder.Services.AddScoped<ICatalogService, CatalogService>();
 
 var app = builder.Build();
 
-// For gracefull fallback when database is warming up
+// Graceful fallback while a serverless Azure SQL database resumes from auto-pause.
 app.Use(async (context, next) =>
 {
     try
@@ -67,7 +47,7 @@ app.Use(async (context, next) =>
         var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
         logger.LogWarning(ex, "Database warming up after idle...");
 
-        context.Response.StatusCode = 503; // Service unavailable
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
         await context.Response.WriteAsync(@"
             <html><head><meta http-equiv='refresh' content='10'></head>
             <body style='font-family:sans-serif;text-align:center;margin-top:20vh;'>
@@ -77,9 +57,6 @@ app.Use(async (context, next) =>
     }
 });
 
-
-
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -90,34 +67,12 @@ else
     app.UseHsts();
 }
 
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-    const int maxRetries = 5;
-    for (int i = 0; i < maxRetries; i++)
-    {
-        try
-        {
-            SeedData.Initialize(context);
-            break;
-        }
-        catch (SqlException)
-        {
-            Console.WriteLine("SqlException caught on retry " + i + 1);
-            await Task.Delay(TimeSpan.FromSeconds(10));
-        }
-    }
-}
+await DatabaseInitializer.InitializeAsync(app.Services);
 
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
-
 app.UseRouting();
-
-
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
@@ -126,3 +81,6 @@ app.MapControllerRoute(
 app.MapRazorPages();
 
 app.Run();
+
+// Exposed for WebApplicationFactory in integration tests.
+public partial class Program { }

@@ -1,207 +1,158 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
+﻿using Microsoft.EntityFrameworkCore;
 using ShoppingApp.Data;
 using ShoppingApp.Models;
 
 namespace ShoppingApp.Services
 {
-
+    /// <summary>
+    /// Cart operations. Every method is scoped to a user id: a user can only read or change
+    /// items in their own cart.
+    /// </summary>
     public interface IShoppingCartService
     {
-        Task<ShoppingCart> CreateShoppingCartAsync(string UserId);
-        Task AddItem(string UserId, int ProductId);
-        Task RemoveItem(string UserId, int ProductId);
-        Task<ShoppingCart> GetShoppingCartAsync(string id);
+        /// <summary>Returns the user's cart with its items, creating an empty cart if none exists.</summary>
+        Task<ShoppingCart> GetShoppingCartAsync(string userId);
+
+        /// <summary>Adds one unit of a product. Returns false if the product does not exist.</summary>
+        Task<bool> AddItem(string userId, int productId);
+
+        /// <summary>Removes one unit of a product, deleting the line when it reaches zero.</summary>
+        Task RemoveItem(string userId, int productId);
+
+        /// <summary>Changes a cart line's quantity by delta. Returns false if the line is not in the user's cart.</summary>
+        Task<bool> ChangeItemQuantityAsync(string userId, string cartItemId, int delta);
+
+        /// <summary>Deletes a cart line. Returns false if the line is not in the user's cart.</summary>
+        Task<bool> RemoveCartItemAsync(string userId, string cartItemId);
+
         int CountItemsInCart(ShoppingCart cart);
         decimal TotalPriceOfCart(ShoppingCart cart);
-        Task ClearCart(string UserId, List<CartItem> c);
-
-        Task<bool> DoesUserHaveCart(string UserId);
-
     }
+
     public class ShoppingCartService : IShoppingCartService
     {
         private readonly ApplicationDbContext _context;
-        private UserManager<ApplicationUser> _userManager;
 
-
-        public ShoppingCartService(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public ShoppingCartService(ApplicationDbContext context)
         {
             _context = context;
-            _userManager = userManager;
-        }
-        /// <summary>
-        /// Creates a cart for a user
-        /// </summary>
-        /// <param name="UserId"></param>
-        /// <returns>ShoppingCart</returns>
-        public async Task<ShoppingCart> CreateShoppingCartAsync(string UserId)
-        {
-            var newCart = new ShoppingCart
-            {
-                Id = Guid.NewGuid().ToString(),
-                UserId = UserId,
-            };
-            _context.ShoppingCarts.Add(newCart);
-
-            await _context.SaveChangesAsync();
-
-            return newCart;
         }
 
-        /// <summary>
-        /// Returns the cart that matches the user's Id 
-        /// </summary>
-        /// <param name="Userid"></param>
-        /// <returns>ShoppingCart</returns>
-        public async Task<ShoppingCart> GetShoppingCartAsync(string UserId)
+        public async Task<ShoppingCart> GetShoppingCartAsync(string userId)
         {
             var cart = await _context.ShoppingCarts
-                .FirstOrDefaultAsync(s => s.UserId == UserId);
+                .Include(c => c.CartItems)
+                .FirstOrDefaultAsync(c => c.UserId == userId);
+
             if (cart == null)
             {
-                cart = await CreateShoppingCartAsync(UserId);
+                cart = new ShoppingCart
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    UserId = userId,
+                    CartItems = new List<CartItem>(),
+                };
+                _context.ShoppingCarts.Add(cart);
+                await _context.SaveChangesAsync();
             }
+
             return cart;
         }
 
-        /// <summary>
-        /// Adds item to user's cart or increases quantity
-        /// </summary>
-        /// <param name="UserId"></param>
-        /// <param name="ProductId"></param>
-        /// <returns>Task</returns>
-        public async Task AddItem(string UserId, int ProductId)
+        public async Task<bool> AddItem(string userId, int productId)
         {
-            var cart = await GetShoppingCartAsync(UserId);
-            Product product = await _context.Products
-                .Where(p => p != null && p.Id == ProductId)
-                .FirstOrDefaultAsync();
-            var IsItemInCart = false;
-            bool IsItemTableEmpty = _context.ShoppingCartItems.IsNullOrEmpty();
-
-            if (!IsItemTableEmpty)
+            var product = await _context.Products.FindAsync(productId);
+            if (product == null)
             {
-                IsItemInCart = _context.ShoppingCartItems
-                    .Any(i => i.ShoppingCartId == cart.Id && i.ProductId == ProductId);
+                return false;
             }
 
-            if (IsItemInCart)
+            var cart = await GetShoppingCartAsync(userId);
+            var existing = cart.CartItems.FirstOrDefault(i => i.ProductId == productId);
+
+            if (existing != null)
             {
-                cart.CartItems.FirstOrDefault(i => i.ProductId == ProductId).Quantity++;
+                existing.Quantity++;
             }
-            else if (!IsItemInCart)
+            else
             {
-                var newItem = new CartItem
+                cart.CartItems.Add(new CartItem
                 {
                     CartItemId = Guid.NewGuid().ToString(),
                     ShoppingCartId = cart.Id,
-                    ProductId = ProductId,
+                    ProductId = productId,
                     Quantity = 1,
                     ImgUrl = product.ImgUrl,
                     Name = product.Name,
                     UnitPrice = product.Price,
-                };
-                _context.ShoppingCartItems.Add(newItem);
+                });
             }
+
             await _context.SaveChangesAsync();
+            return true;
         }
 
-        /// <summary>
-        /// Decreases item's quantity by one or remove if new quantity is 0
-        /// </summary>
-        /// <param name="UserId"></param>
-        /// <param name="ProductId"></param>
-        /// <returns>Task</returns>
-        public async Task RemoveItem(string UserId, int ProductId)
+        public async Task RemoveItem(string userId, int productId)
         {
-            var cart = await GetShoppingCartAsync(UserId);
-
-            var itemInCart = _context.ShoppingCartItems
-                .FirstOrDefault(i => i.ShoppingCartId == cart.Id && i.ProductId == ProductId);
-
-            if (itemInCart == null)
+            var cart = await GetShoppingCartAsync(userId);
+            var item = cart.CartItems.FirstOrDefault(i => i.ProductId == productId);
+            if (item == null)
             {
                 return;
             }
 
-            if (itemInCart.Quantity > 1)
-            {
-                itemInCart.Quantity--;
-            }
-            else
-            {
-                cart.CartItems.Remove(itemInCart);
-            };
-            await _context.SaveChangesAsync();
+            await ApplyQuantityChangeAsync(item, -1);
         }
 
-        /// <summary>
-        /// Removes all items from the user's cart
-        /// </summary>
-        /// <param name="UserId"></param>
-        /// <param name="cartItems"></param>
-        /// <returns>Task</returns>
-        public async Task ClearCart(string UserId, List<CartItem> cartItems)
+        public async Task<bool> ChangeItemQuantityAsync(string userId, string cartItemId, int delta)
         {
-            _context.ShoppingCartItems.RemoveRange(cartItems);
-            await _context.SaveChangesAsync();
-        }
-
-        /// <summary>
-        /// Check if user has a cart
-        /// </summary>
-        /// <param name="UserId"></param>
-        /// <returns></returns>
-        public async Task<bool> DoesUserHaveCart(string UserId)
-        {
-            bool doesUserHaveCart = false;
-            var userCart = await _context.ShoppingCarts.FirstOrDefaultAsync(s => s.UserId == UserId);
-            if (userCart != null)
+            var item = await FindUserCartItemAsync(userId, cartItemId);
+            if (item == null)
             {
-                doesUserHaveCart = true;
+                return false;
             }
-            return doesUserHaveCart;
+
+            await ApplyQuantityChangeAsync(item, delta);
+            return true;
         }
 
-        /// <summary>
-        /// Returns amount of items in user's cart
-        /// </summary>
-        /// <param name="cart"></param>
-        /// <returns></returns>
+        public async Task<bool> RemoveCartItemAsync(string userId, string cartItemId)
+        {
+            var item = await FindUserCartItemAsync(userId, cartItemId);
+            if (item == null)
+            {
+                return false;
+            }
+
+            _context.ShoppingCartItems.Remove(item);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
         public int CountItemsInCart(ShoppingCart cart)
         {
-            List<CartItem> ItemsInCart = _context.ShoppingCartItems.Where(item => item.ShoppingCartId == cart.Id).ToList();
-            int count = 0;
-            foreach (var item in ItemsInCart)
-            {
-                count += item.Quantity;
-            }
-
-            return count;
+            return cart.CartItems?.Sum(i => i.Quantity) ?? 0;
         }
-        /// <summary>
-        /// Returns sum of all item's UnitPrice * Quantity
-        /// </summary>
-        /// <param name="cart"></param>
-        /// <returns></returns>
+
         public decimal TotalPriceOfCart(ShoppingCart cart)
         {
-            bool IsCartEmpty = CountItemsInCart(cart) == 0;
-            if (!IsCartEmpty)
+            return cart.CartItems?.Sum(i => i.UnitPrice * i.Quantity) ?? 0m;
+        }
+
+        private Task<CartItem?> FindUserCartItemAsync(string userId, string cartItemId)
+        {
+            return _context.ShoppingCartItems
+                .FirstOrDefaultAsync(i => i.CartItemId == cartItemId && i.ShoppingCart.UserId == userId);
+        }
+
+        private async Task ApplyQuantityChangeAsync(CartItem item, int delta)
+        {
+            item.Quantity += delta;
+            if (item.Quantity <= 0)
             {
-                List<CartItem> ItemsInCart = _context.ShoppingCartItems.Where(item => item != null && item.ShoppingCartId == cart.Id).ToList();
-                decimal total = 0;
-
-                foreach (var item in ItemsInCart)
-                {
-                    total += item.UnitPrice * item.Quantity;
-                }
-
-                return total;
+                _context.ShoppingCartItems.Remove(item);
             }
-            else { return 0; }
+            await _context.SaveChangesAsync();
         }
     }
 }
