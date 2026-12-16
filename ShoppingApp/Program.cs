@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using System.Threading.RateLimiting;
 using Microsoft.Data.SqlClient;
 using ShoppingApp.Data;
 using ShoppingApp.Services;
@@ -28,10 +29,35 @@ if (!string.IsNullOrEmpty(googleClientId) && !string.IsNullOrEmpty(googleClientS
         });
 }
 
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.Configure<ShopPolicy>(configuration.GetSection(ShopPolicy.SectionName));
+builder.Services.Configure<FulfillmentSimulationOptions>(configuration.GetSection(FulfillmentSimulationOptions.SectionName));
+builder.Services.Configure<DemoOptions>(configuration.GetSection(DemoOptions.SectionName));
+
 builder.Services.AddScoped<IShoppingCartService, ShoppingCartService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IAddressService, AddressService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+builder.Services.AddScoped<IFulfillmentSimulator, FulfillmentSimulator>();
+builder.Services.AddScoped<IReturnService, ReturnService>();
+builder.Services.AddScoped<IRefundService, RefundService>();
+builder.Services.AddScoped<ISupportTicketService, SupportTicketService>();
+builder.Services.AddScoped<IGuestAccountService, GuestAccountService>();
+builder.Services.AddSingleton<IPolicyDocumentProvider>(sp => new PolicyDocumentProvider(sp.GetRequiredService<IWebHostEnvironment>()));
+
+// "Try the demo" creates an account per click; cap it per client IP.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(DemoOptions.RateLimitPolicy, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = configuration.GetValue(DemoOptions.SectionName + ":StartsPerHourPerIp", 10),
+                Window = TimeSpan.FromHours(1),
+            }));
+});
 
 var app = builder.Build();
 
@@ -74,6 +100,7 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllerRoute(
     name: "default",

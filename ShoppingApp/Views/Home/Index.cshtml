@@ -5,4 +5,10 @@
 <div class="text-center">
     <h1 class="display-4">Welcome to the ShoppingApp</h1>
     <p>This is a simple mockup of an e-commerce site using Asp.net</p>
+    @if (!(User.Identity?.IsAuthenticated ?? false))
+    {
+        <div class="mt-4">
+            <partial name="_TryDemo" />
+        </div>
+    }
 </div>

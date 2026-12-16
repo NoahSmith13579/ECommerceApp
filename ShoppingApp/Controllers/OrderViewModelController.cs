@@ -45,6 +45,7 @@ namespace ShoppingApp.Controllers
                 CartItems = cart.CartItems,
                 Addresses = await _addressService.GetAddressesAsync(UserId),
                 TotalPrice = totalPrice,
+                IdempotencyKey = Guid.NewGuid().ToString("N"),
             };
             return View(model);
         }
@@ -61,7 +62,7 @@ namespace ShoppingApp.Controllers
                 return RedirectToAction(nameof(Checkout));
             }
 
-            var result = await _orderService.PlaceOrderAsync(UserId, ovm.AddressId);
+            var result = await _orderService.PlaceOrderAsync(UserId, ovm.AddressId, ovm.IdempotencyKey);
             if (!result.Succeeded)
             {
                 return RedirectToAction(nameof(Checkout));
@@ -79,6 +80,8 @@ namespace ShoppingApp.Controllers
         /// <summary>
         /// Increases cartItem's quantity by 1
         /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> IncreaseItem(string cartItemId)
         {
             await _shoppingCartService.ChangeItemQuantityAsync(UserId, cartItemId, +1);
@@ -88,6 +91,8 @@ namespace ShoppingApp.Controllers
         /// <summary>
         /// Decreases cartItem's quantity by 1, removing it at 0
         /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DecreaseItem(string cartItemId)
         {
             await _shoppingCartService.ChangeItemQuantityAsync(UserId, cartItemId, -1);
@@ -97,6 +102,8 @@ namespace ShoppingApp.Controllers
         /// <summary>
         /// Removes cartItem
         /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> RemoveItem(string cartItemId)
         {
             await _shoppingCartService.RemoveCartItemAsync(UserId, cartItemId);

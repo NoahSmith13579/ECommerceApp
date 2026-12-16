@@ -4,6 +4,7 @@
     ViewData["Title"] = "Checkout";
 }
 <form asp-action="Checkout">
+    <input type="hidden" asp-for="IdempotencyKey" />
     @if (Model.Addresses.Any())
     {
         @foreach(var address in Model.Addresses)
@@ -98,25 +99,16 @@
                         $@Html.DisplayFor(modelItem => cartItem.Product.Price)
                     </span>
                     <div class="ml-auto">
-                        <a  asp-area="" asp-controller="OrderViewModel"
-                        asp-action="IncreaseItem" 
-                        asp-route-cartItemId="@cartItem.CartItemId"
-                        class="m-1 no-tdl btn p-1 btn-outline-primary prod-footer-child"
-                        >
-                        +1
-                        </a>
-                        <a asp-area="" asp-controller="OrderViewModel"
-                        asp-action="DecreaseItem" 
-                        asp-route-cartItemId="@cartItem.CartItemId"
-                        class="m-1 no-tdl btn p-1 btn-outline-danger prod-footer-child">
-                        -1
-                        </a>
-                        <a asp-area="" asp-controller="OrderViewModel"
-                        asp-action="RemoveItem" 
-                        asp-route-cartItemId="@cartItem.CartItemId"
-                        class="m-1 no-tdl btn p-1 btn-danger prod-footer-child">
-                        Remove all
-                        </a>
+                        @* Submit buttons of the checkout form (nested forms aren't allowed), posted to the cart actions. *@
+                        <button type="submit" formaction="@Url.Action("IncreaseItem")" formnovalidate
+                            name="cartItemId" value="@cartItem.CartItemId"
+                            class="m-1 btn p-1 btn-outline-primary prod-footer-child">+1</button>
+                        <button type="submit" formaction="@Url.Action("DecreaseItem")" formnovalidate
+                            name="cartItemId" value="@cartItem.CartItemId"
+                            class="m-1 btn p-1 btn-outline-danger prod-footer-child">-1</button>
+                        <button type="submit" formaction="@Url.Action("RemoveItem")" formnovalidate
+                            name="cartItemId" value="@cartItem.CartItemId"
+                            class="m-1 btn p-1 btn-danger prod-footer-child">Remove all</button>
                         <span class="prod-footer-child">
                             (@Html.DisplayFor(modelItem => cartItem.Quantity))
                         </span>

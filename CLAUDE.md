@@ -8,10 +8,16 @@ evaluation harness that measures it. The roadmap is at the bottom.
 
 - `ShoppingApp/` – the web app
   - `Controllers/` – thin MVC controllers; they get the user id and call a service
-  - `Services/` – business logic (`IShoppingCartService`, `IOrderService`, `IAddressService`, `ICatalogService`)
-  - `Data/` – `ApplicationDbContext`, `DatabaseSetup.cs` (provider choice, migrate/seed at startup), `SeedData.cs`
+  - `Services/` – business logic: cart, orders (checkout, cancel), returns, refunds, support tickets,
+    catalog, addresses, `FulfillmentSimulator`, `GuestAccountService` (demo accounts), `ShopPolicy`
+    (policy numbers), `Idempotency.cs` (keys + `DbRetry`), `PolicyDocumentProvider`
+  - `Data/` – `ApplicationDbContext`, `DatabaseSetup.cs` (provider choice, migrate/seed at startup), `SeedData.cs` (catalog)
+  - `Data/Worlds/` – deterministic seed histories: `OrderHistoryBuilder` (place/ship/scan/deliver/return/refund
+    primitives relative to a fixed `now`) and `DemoCustomerHistory` (one order per support situation)
+  - `Policies/*.md` – customer-facing policy documents (served on `/Help`, read by the agent later)
   - `Migrations/` – EF migrations, **SQL Server only**
-- `ShoppingApp.Tests/` – xUnit: service tests on in-memory SQLite, HTTP tests via `WebApplicationFactory`
+- `ShoppingApp.Tests/` – xUnit: service/domain tests on in-memory SQLite with `FakeTimeProvider`
+  (`TestServices`), HTTP tests via `WebApplicationFactory` (`ShoppingAppFactory`)
 - `.github/workflows/master_ecommerceshoppingapp.yml` – build + test on PRs and pushes; deploy to Azure only from `master`
 
 ## Commands
@@ -26,7 +32,9 @@ cd ShoppingApp && dotnet tool restore       # once, for dotnet-ef
 cd ShoppingApp && dotnet ef migrations add <Name>   # always generates SQL Server migrations
 ```
 
-Delete `ShoppingApp/shoppingapp.dev.db` to reset local data; it is recreated and reseeded on startup.
+Delete `ShoppingApp/shoppingapp.dev.db` to reset local data, and after any entity change (SQLite uses
+`EnsureCreated`, which never alters an existing file). Locally, "Try the demo" on the home page gives a
+seeded account.
 
 ## Database
 
@@ -39,6 +47,12 @@ Delete `ShoppingApp/shoppingapp.dev.db` to reset local data; it is recreated and
 - After changing entities: add a migration, then `dotnet ef migrations has-pending-model-changes` must
   report no changes. If `migrations add` was only a probe, also revert `ApplicationDbContextModelSnapshot.cs`.
 - Azure SQL is serverless and auto-pauses; `Program.cs` returns a "waking up" 503 page on `SqlException`.
+  So: **no timers or background polling of the database** – it would keep the database awake and cost money.
+  Time-based behaviour runs lazily on read (see `FulfillmentSimulator`).
+- A new non-null enum/string column needs an explicit `defaultValue` in its migration for existing rows
+  (EF scaffolds `""`, which does not parse as an enum).
+- Enums are stored as strings (`ApplicationDbContext`): never rename an enum member.
+- All `DateTime`s are UTC; the context marks values read from the database as `DateTimeKind.Utc`.
 
 ## Conventions
 
@@ -47,12 +61,30 @@ Delete `ShoppingApp/shoppingapp.dev.db` to reset local data; it is recreated and
   Never load by id alone and check ownership afterwards in a controller.
 - Controllers get the user id with `_userManager.GetUserId(User)`; never trust a `UserId` posted from a form.
 - Controllers depend on service interfaces, never cast to concrete classes.
-- POST actions use `[ValidateAntiForgeryToken]`.
+- Anything that changes state is a POST with `[ValidateAntiForgeryToken]` (no state changes on GET).
 - Every authorization rule gets a test in `ShoppingApp.Tests/AuthorizationTests.cs` (signs in via
   the `X-Test-User` header; see `ShoppingAppFactory`).
 - Google auth is only registered when `Authentication:Google:ClientId/ClientSecret` are configured
   (user secrets locally, app settings on Azure), so tests and evals run without secrets.
 - Nullable warnings in Models/Views predate the upgrade; don't mass-fix them in unrelated changes.
+- **Time:** inject `TimeProvider`; never call `DateTime.Now`/`UtcNow` in services. Tests use `FakeTimeProvider`.
+- **Policy numbers** live only in `ShopPolicy`. `Policies/*.md` must state the same values
+  (`PolicyDocumentTests`); change both together.
+- **Idempotent actions.** Every service action that creates something (order, return, refund, ticket)
+  takes an optional idempotency key: same key + same request returns the original row (`Replayed`),
+  same key + different request returns `IdempotencyKeyReused`. Unique indexes back this up. State changes
+  are naturally idempotent where possible (cancelling a cancelled order succeeds with `AlreadyCancelled`).
+  Web forms generate a key per rendered form; the agent must send one per intended action.
+  Keys only stop *repeats*; money rules must also hold for a new key or no key: an order is never refunded
+  past its total, and a return is refunded at most once, up to the price of its items.
+- **Retries.** Wrap read-decide-write units in `DbRetry.ExecuteAsync` (exponential backoff + jitter;
+  retries optimistic-concurrency and unique-key conflicts on fresh data). Any write to an order or its
+  refunds/returns/shipments must call `order.Touch()` (bumps the `Version` concurrency token).
+  SQL Server transient errors are retried by EF's execution strategy; explicit transactions must run
+  inside `Database.CreateExecutionStrategy().ExecuteAsync(...)`.
+- Business rules return result records with an error enum (e.g. `RefundError.ExceedsRefundable`), not
+  exceptions; these map 1:1 onto agent tool errors in Phase 2.
+- State-changing actions record an `ActionSource` (Customer, Agent, Staff, System) for audit and eval grading.
 
 ## Workflow
 
@@ -70,10 +102,11 @@ Hosting: the .NET app runs on a **Windows** App Service plan. The Python agent s
 **Linux** (Linux App Service plan or Azure Container Apps) – Python on App Service Windows retires
 2027-03-31, and a Windows plan cannot host a Linux app, so it cannot share the existing plan.
 
-0. Groundwork – .NET 10, service layer, ownership fixes, tests, CI, SQLite for dev/test. *(done on `phase-0-groundwork`)*
+0. Groundwork – .NET 10, service layer, ownership fixes, tests, CI, SQLite for dev/test. *(merged)*
 1. Domain – order status/history, shipments + tracking, returns/refunds, support tickets, policy docs,
-   deterministic seed "worlds", guest demo account.
-2. Agent API in .NET – user-scoped `/api/agent/*` JSON tools, token handshake, Eval-only reset endpoint.
+   deterministic seed "worlds", guest demo account, idempotency + retries. *(`phase-1-domain`)*
+2. Agent API in .NET – user-scoped `/api/agent/*` JSON tools (idempotency key per mutating call),
+   token handshake, Eval-only reset endpoint; the Python client retries 429/5xx/503 with backoff + jitter.
 3. Python agent service – provider interface + cache, triage router → specialists → policy guard,
    escalation, per-turn traces.
 4. Chat widget + Azure deployment of the agent service with rate limits and budget caps.
