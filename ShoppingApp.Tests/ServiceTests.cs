@@ -85,8 +85,9 @@ public class OrderServiceTests : IDisposable
 
     public void Dispose() => _db.Dispose();
 
-    private static OrderService CreateService(Data.ApplicationDbContext context) =>
-        new(context, new ShoppingCartService(context));
+    private readonly TestServices _services = new();
+
+    private OrderService CreateService(Data.ApplicationDbContext context) => _services.Orders(context);
 
     [Fact]
     public async Task PlaceOrder_creates_order_from_cart_and_empties_it()
@@ -100,7 +101,7 @@ public class OrderServiceTests : IDisposable
         await cartService.AddItem(alice.Id, products[0].Id);
         await cartService.AddItem(alice.Id, products[1].Id);
 
-        var result = await new OrderService(context, cartService).PlaceOrderAsync(alice.Id, address.Id);
+        var result = await CreateService(context).PlaceOrderAsync(alice.Id, address.Id);
 
         Assert.True(result.Succeeded);
         using var verify = _db.CreateContext();
@@ -135,7 +136,7 @@ public class OrderServiceTests : IDisposable
         var cartService = new ShoppingCartService(context);
         await cartService.AddItem(alice.Id, (await context.Products.FirstAsync()).Id);
 
-        var result = await new OrderService(context, cartService).PlaceOrderAsync(alice.Id, bobsAddress.Id);
+        var result = await CreateService(context).PlaceOrderAsync(alice.Id, bobsAddress.Id);
 
         Assert.Equal(PlaceOrderError.InvalidAddress, result.Error);
         Assert.Empty(await context.Orders.ToListAsync());
@@ -151,7 +152,7 @@ public class OrderServiceTests : IDisposable
         var bobsAddress = TestDatabase.AddAddress(context, bob.Id);
         var cartService = new ShoppingCartService(context);
         await cartService.AddItem(bob.Id, (await context.Products.FirstAsync()).Id);
-        var bobsOrder = (await new OrderService(context, cartService).PlaceOrderAsync(bob.Id, bobsAddress.Id)).Order!;
+        var bobsOrder = (await CreateService(context).PlaceOrderAsync(bob.Id, bobsAddress.Id)).Order!;
 
         var service = CreateService(context);
 

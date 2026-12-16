@@ -5,6 +5,7 @@
     bool isItemInCart = false;
     bool isCartNull = Model.ShoppingCart == null;
     bool isCartItemsNull = Model.CartItems == null;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
 
 <div class="d-flex m-1">
@@ -51,22 +52,22 @@
             <div class="card-footer d-flex align-items-center prod-footer">
                 <span class="prod-footer-child"> $@Html.DisplayFor(modelItem => product.Price)</span>
                 <div class="ml-auto prod-footer-child">
-                    <a  asp-area="" asp-controller="ProductViewModel"
-                    asp-action="AddItemToCart" asp-route-ProductId="@product.Id"
-                    class="p-1 btn btn-outline-primary prod-footer-child">
-                        Add to Cart
-                    </a>
+                    <form asp-controller="ProductViewModel" asp-action="AddItemToCart" method="post" class="d-inline">
+                        <input type="hidden" name="productId" value="@product.Id" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="p-1 btn btn-outline-primary prod-footer-child">Add to Cart</button>
+                    </form>
                     @if (!isCartNull && !isCartItemsNull)
                      {
                             isItemInCart = Model.CartItems.Exists(item => item.ProductId == product.Id && item.ShoppingCartId == Model.ShoppingCart.Id);
                      }
                     @if (!isCartNull && isItemInCart)
                      {
-                        <a  asp-area="" asp-controller="ProductViewModel"
-                        asp-action="RemoveItemFromCart" asp-route-ProductId="@product.Id"
-                        class=" p-1 btn btn-outline-danger prod-footer-child">
-                            Remove from Cart
-                        </a>
+                        <form asp-controller="ProductViewModel" asp-action="RemoveItemFromCart" method="post" class="d-inline">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button type="submit" class="p-1 btn btn-outline-danger prod-footer-child">Remove from Cart</button>
+                        </form>
                             int amountInCart= Model.CartItems.Find(i => i.ProductId == product.Id).Quantity;
                         <span class="prod-footer-child">
                             (@amountInCart)

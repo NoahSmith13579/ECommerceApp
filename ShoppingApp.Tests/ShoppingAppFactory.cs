@@ -18,6 +18,8 @@ namespace ShoppingApp.Tests;
 /// </summary>
 public class ShoppingAppFactory : WebApplicationFactory<Program>
 {
+    public const int DemoStartsPerHour = 3;
+
     private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"shoppingapp-test-{Guid.NewGuid():N}.db");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -25,6 +27,8 @@ public class ShoppingAppFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("Database:Provider", "Sqlite");
         builder.UseSetting("ConnectionStrings:DefaultConnection", $"Data Source={_databasePath};Pooling=False");
+        builder.UseSetting("FulfillmentSimulation:Enabled", "false");
+        builder.UseSetting("Demo:StartsPerHourPerIp", DemoStartsPerHour.ToString());
 
         builder.ConfigureTestServices(services =>
         {
@@ -55,6 +59,14 @@ public class ShoppingAppFactory : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         return await action(context);
+    }
+
+    /// <summary>POSTs a form with the antiforgery token taken from tokenPage (any page with a form).</summary>
+    public static async Task<HttpResponseMessage> PostFormAsync(HttpClient client, string url, Dictionary<string, string> fields,
+        string tokenPage = "/Support/Create")
+    {
+        fields["__RequestVerificationToken"] = await GetAntiforgeryTokenAsync(client, tokenPage);
+        return await client.PostAsync(url, new FormUrlEncodedContent(fields));
     }
 
     /// <summary>Fetches a form page and returns the antiforgery token in it.</summary>

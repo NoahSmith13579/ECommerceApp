@@ -1,0 +1,72 @@
+@using ShoppingApp.Models
+@using ShoppingApp.Services
+@model ShoppingApp.ViewModels.ReturnRequestViewModel
+@{
+    ViewData["Title"] = $"Return items from order #{Model.OrderId}";
+    var eligibility = Model.Eligibility!;
+}
+
+<a asp-action="Details" asp-route-orderId="@Model.OrderId">Back to order</a>
+<h4 class="my-2">Return items from order #@Model.OrderId</h4>
+<p class="text-muted">
+    Items can be returned within @eligibility.ReturnWindowDays days of delivery.
+    Final-sale items can only be returned if they arrived damaged or you received the wrong item.
+</p>
+
+<form asp-action="Return" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="OrderId" />
+    <input type="hidden" asp-for="IdempotencyKey" />
+
+    <table class="table align-middle">
+        <thead><tr><th>Item</th><th>Status</th><th style="width:8rem">Quantity</th></tr></thead>
+        <tbody>
+            @for (int i = 0; i < eligibility.Lines.Count; i++)
+            {
+                var line = eligibility.Lines[i];
+                var selectable = line.Status is ReturnLineStatus.Eligible or ReturnLineStatus.FinalSale && line.ReturnableQuantity > 0;
+                var current = Model.Lines.FirstOrDefault(l => l.OrderItemId == line.OrderItemId)?.Quantity ?? 0;
+                <tr>
+                    <td>@line.ProductName <small class="text-muted">($@line.UnitPrice.ToString("0.00") each)</small></td>
+                    <td class="small">
+                        @switch (line.Status)
+                        {
+                            case ReturnLineStatus.Eligible: <span>Returnable until @line.ReturnBy?.ToString("MMM d")</span> break;
+                            case ReturnLineStatus.FinalSale: <span>Final sale: damaged or wrong item only</span> break;
+                            case ReturnLineStatus.WindowExpired: <span class="text-muted">Return window closed</span> break;
+                            case ReturnLineStatus.FullyReturned: <span class="text-muted">Already returned</span> break;
+                            case ReturnLineStatus.NotDelivered: <span class="text-muted">Not delivered yet</span> break;
+                        }
+                    </td>
+                    <td>
+                        <input type="hidden" name="Lines[@i].OrderItemId" value="@line.OrderItemId" />
+                        @if (selectable)
+                        {
+                            <select name="Lines[@i].Quantity" class="form-select form-select-sm">
+                                @for (int q = 0; q <= line.ReturnableQuantity; q++)
+                                {
+                                    <option value="@q" selected="@(q == current)">@q</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <input type="hidden" name="Lines[@i].Quantity" value="0" />
+                            <span class="text-muted">–</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="mb-3" style="max-width:24rem">
+        <label asp-for="Reason" class="form-label">Reason</label>
+        <select asp-for="Reason" asp-items="Html.GetEnumSelectList<ReturnReason>()" class="form-select"></select>
+    </div>
+    <div class="mb-3" style="max-width:40rem">
+        <label asp-for="Comment" class="form-label">Anything else we should know? (optional)</label>
+        <textarea asp-for="Comment" class="form-control" rows="3" maxlength="1000"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Request return</button>
+</form>

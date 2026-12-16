@@ -33,7 +33,7 @@ public class AuthorizationTests : IClassFixture<ShoppingAppFactory>
             var cart = new ShoppingCartService(context);
             var products = await context.Products.OrderBy(p => p.Id).Take(2).ToListAsync();
             await cart.AddItem(victimUser.Id, products[0].Id);
-            var order = (await new OrderService(context, cart).PlaceOrderAsync(victimUser.Id, address.Id)).Order!;
+            var order = (await new TestServices().Orders(context).PlaceOrderAsync(victimUser.Id, address.Id)).Order!;
 
             await cart.AddItem(victimUser.Id, products[1].Id);
             var cartItemId = (await cart.GetShoppingCartAsync(victimUser.Id)).CartItems.Single().CartItemId;
@@ -91,7 +91,9 @@ public class AuthorizationTests : IClassFixture<ShoppingAppFactory>
         var (attacker, _, _, victimCartItemId, _) = await ArrangeTwoUsersAsync();
         var client = _factory.CreateClientFor(attacker);
 
-        await client.GetAsync($"/OrderViewModel/{action}?cartItemId={victimCartItemId}");
+        var response = await ShoppingAppFactory.PostFormAsync(client, $"/OrderViewModel/{action}",
+            new() { ["cartItemId"] = victimCartItemId });
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
 
         var item = await _factory.WithDbAsync(context =>
             context.ShoppingCartItems.AsNoTracking().SingleOrDefaultAsync(i => i.CartItemId == victimCartItemId));
@@ -139,7 +141,7 @@ public class AuthorizationTests : IClassFixture<ShoppingAppFactory>
     {
         var (attacker, _, victimAddressId, _, _) = await ArrangeTwoUsersAsync();
         var client = _factory.CreateClientFor(attacker);
-        await client.GetAsync("/ProductViewModel/AddItemToCart?productId=1");
+        await ShoppingAppFactory.PostFormAsync(client, "/ProductViewModel/AddItemToCart", new() { ["productId"] = "1" });
         var token = await ShoppingAppFactory.GetAntiforgeryTokenAsync(client, "/Address/Create");
 
         var response = await client.PostAsync("/OrderViewModel/Checkout", new FormUrlEncodedContent(new Dictionary<string, string>

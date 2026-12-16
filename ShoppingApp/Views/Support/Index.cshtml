@@ -1,0 +1,40 @@
+@model List<ShoppingApp.Models.SupportTicket>
+@{
+    ViewData["Title"] = "Support";
+}
+
+<div class="d-flex align-items-center my-2">
+    <h4 class="mb-0">Support tickets</h4>
+    <a class="btn btn-primary ms-auto" asp-action="Create">New ticket</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">You have no support tickets. Most questions are answered in our <a asp-controller="Help" asp-action="Index">policies</a>.</p>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>#</th><th>Subject</th><th>Order</th><th>Status</th><th>Opened</th></tr></thead>
+        <tbody>
+            @foreach (var t in Model)
+            {
+                <tr>
+                    <td>@t.Id</td>
+                    <td>
+                        <div>@t.Subject</div>
+                        <small class="text-muted">@t.Description</small>
+                    </td>
+                    <td>
+                        @if (t.OrderId != null)
+                        {
+                            <a asp-controller="OrderArchiveViewModel" asp-action="Details" asp-route-orderId="@t.OrderId">#@t.OrderId</a>
+                        }
+                    </td>
+                    <td>@t.Status</td>
+                    <td>@t.CreatedAt.ToString("MMM d, yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

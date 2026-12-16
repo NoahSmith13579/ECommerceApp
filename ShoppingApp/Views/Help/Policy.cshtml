@@ -1,0 +1,16 @@
+@model IReadOnlyList<ShoppingApp.Services.PolicyDocument>
+
+<div class="row">
+    <nav class="col-md-3 mb-3">
+        <div class="list-group">
+            @foreach (var doc in Model)
+            {
+                <a class="list-group-item list-group-item-action" asp-action="Policy" asp-route-id="@doc.Slug">@doc.Title</a>
+            }
+        </div>
+    </nav>
+    <article class="col-md-9">
+        @* Rendered from our own markdown files with raw HTML disabled. *@
+        @Html.Raw(ViewData["Html"])
+    </article>
+</div>

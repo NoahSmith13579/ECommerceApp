@@ -37,7 +37,7 @@
     {
         <div class="card m-2">
             <div class="card-header d-flex bg-primary text-white">
-                <span> Ordered on : @order.OrderDate.ToShortDateString()</span>
+                <span> Order #@order.Id · @order.OrderDate.ToShortDateString() <partial name="_OrderStatusBadge" model="order.Status" /></span>
                 <span class="ml-auto"> Total: $@order.TotalPrice </span>
             </div>
             <div class="card-body">

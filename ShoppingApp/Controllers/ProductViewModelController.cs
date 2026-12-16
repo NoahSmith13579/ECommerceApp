@@ -60,19 +60,27 @@ namespace ShoppingApp.Controllers
         /// <summary>
         /// Adds item to the user's cart
         /// </summary>
-        public async Task<IActionResult> AddItemToCart(int productId)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddItemToCart(int productId, string? returnUrl)
         {
             await _shoppingCartService.AddItem(UserId, productId);
-            return RedirectToAction(nameof(Index));
+            return RedirectToLocal(returnUrl);
         }
 
         /// <summary>
         /// Removes one unit of an item from the user's cart
         /// </summary>
-        public async Task<IActionResult> RemoveItemFromCart(int productId)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveItemFromCart(int productId, string? returnUrl)
         {
             await _shoppingCartService.RemoveItem(UserId, productId);
-            return RedirectToAction(nameof(Index));
+            return RedirectToLocal(returnUrl);
         }
+
+        /// <summary>Back to the catalog page the user was on (keeps search and paging), never off-site.</summary>
+        private IActionResult RedirectToLocal(string? returnUrl) =>
+            Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction(nameof(Index));
     }
 }

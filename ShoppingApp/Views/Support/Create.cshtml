@@ -1,0 +1,30 @@
+@model ShoppingApp.ViewModels.SupportTicketViewModel
+@{
+    ViewData["Title"] = "Contact support";
+}
+
+<h4 class="my-2">Contact support</h4>
+
+<form asp-action="Create" method="post" style="max-width:40rem">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="IdempotencyKey" />
+    <div class="mb-3">
+        <label asp-for="OrderId" class="form-label">Order (optional)</label>
+        <select asp-for="OrderId" class="form-select">
+            <option value="">Not about a specific order</option>
+            @foreach (var o in Model.Orders)
+            {
+                <option value="@o.Id" selected="@(o.Id == Model.OrderId)">#@o.Id · @o.OrderDate.ToString("MMM d") · $@o.TotalPrice.ToString("0.00")</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Subject" class="form-label">Subject</label>
+        <input asp-for="Subject" class="form-control" maxlength="150" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">How can we help?</label>
+        <textarea asp-for="Description" class="form-control" rows="5" maxlength="4000"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Send</button>
+</form>

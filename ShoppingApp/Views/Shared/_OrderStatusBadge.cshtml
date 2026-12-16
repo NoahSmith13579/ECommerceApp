@@ -1,0 +1,14 @@
+@model ShoppingApp.Models.OrderStatus
+@{
+    var (css, label) = Model switch
+    {
+        ShoppingApp.Models.OrderStatus.Placed => ("bg-secondary", "Placed"),
+        ShoppingApp.Models.OrderStatus.Processing => ("bg-info text-dark", "Processing"),
+        ShoppingApp.Models.OrderStatus.PartiallyShipped => ("bg-warning text-dark", "Partially shipped"),
+        ShoppingApp.Models.OrderStatus.Shipped => ("bg-primary", "Shipped"),
+        ShoppingApp.Models.OrderStatus.Delivered => ("bg-success", "Delivered"),
+        ShoppingApp.Models.OrderStatus.Cancelled => ("bg-dark", "Cancelled"),
+        _ => ("bg-secondary", Model.ToString()),
+    };
+}
+<span class="badge @css">@label</span>
