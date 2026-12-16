@@ -16,6 +16,10 @@ namespace ShoppingApp.Services
         MissingReason,
         /// <summary>The idempotency key was already used on this order for a different request.</summary>
         IdempotencyKeyReused,
+        /// <summary>The return already has a refund that was not rejected (whatever key it was sent with).</summary>
+        ReturnAlreadyRefunded,
+        /// <summary>A refund for a return cannot be more than the price of the items returned.</summary>
+        ExceedsReturnValue,
     }
 
     /// <param name="Replayed">True when an earlier call with the same idempotency key created the refund.</param>
@@ -33,7 +37,11 @@ namespace ShoppingApp.Services
         /// <summary>The most that can still be refunded on the order, or null if it is not the user's.</summary>
         Task<decimal?> GetRefundableAmountAsync(string userId, int orderId);
 
-        /// <summary>With an idempotency key (unique per order), repeating the call returns the first refund.</summary>
+        /// <summary>
+        /// With an idempotency key (unique per order), repeating the call returns the first refund.
+        /// Independently of keys, an order is never refunded past its total and a return is refunded at most once,
+        /// up to the price of its items; the order's version token makes these checks hold under concurrent calls.
+        /// </summary>
         Task<RefundResult> RequestRefundAsync(string userId, int orderId, decimal amount, string reason,
             ActionSource source, int? returnRequestId = null, string? idempotencyKey = null);
     }
@@ -111,6 +119,14 @@ namespace ShoppingApp.Services
                 {
                     return new RefundResult(null, refundable, RefundError.ReturnNotFound);
                 }
+                if (order.Refunds.Any(r => r.ReturnRequestId == returnRequest.Id && r.Status != RefundStatus.Rejected))
+                {
+                    return new RefundResult(null, refundable, RefundError.ReturnAlreadyRefunded);
+                }
+                if (amount > ReturnValue(order, returnRequest))
+                {
+                    return new RefundResult(null, refundable, RefundError.ExceedsReturnValue);
+                }
             }
 
             var now = _clock.GetUtcNow().UtcDateTime;
@@ -138,10 +154,15 @@ namespace ShoppingApp.Services
             return new RefundResult(refund, refundable, RefundError.None);
         }
 
+        /// <summary>What the returned items cost on this order.</summary>
+        public static decimal ReturnValue(Order order, ReturnRequest returnRequest) =>
+            returnRequest.Items.Sum(i => i.Quantity * order.OrderItems.Single(oi => oi.Id == i.OrderItemId).UnitPrice);
+
         private Task<Order?> LoadOrderAsync(string userId, int orderId) =>
             _context.Orders
+                .Include(o => o.OrderItems)
                 .Include(o => o.Refunds)
-                .Include(o => o.ReturnRequests)
+                .Include(o => o.ReturnRequests).ThenInclude(r => r.Items)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(o => o.Id == orderId && o.UserId == userId);
     }

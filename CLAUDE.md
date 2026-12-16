@@ -75,6 +75,8 @@ seeded account.
   same key + different request returns `IdempotencyKeyReused`. Unique indexes back this up. State changes
   are naturally idempotent where possible (cancelling a cancelled order succeeds with `AlreadyCancelled`).
   Web forms generate a key per rendered form; the agent must send one per intended action.
+  Keys only stop *repeats*; money rules must also hold for a new key or no key: an order is never refunded
+  past its total, and a return is refunded at most once, up to the price of its items.
 - **Retries.** Wrap read-decide-write units in `DbRetry.ExecuteAsync` (exponential backoff + jitter;
   retries optimistic-concurrency and unique-key conflicts on fresh data). Any write to an order or its
   refunds/returns/shipments must call `order.Touch()` (bumps the `Version` concurrency token).

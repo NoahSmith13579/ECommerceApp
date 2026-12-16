@@ -290,6 +290,57 @@ public class DomainTests : IDisposable
         Assert.Equal(ReturnStatus.Refunded, (await verify.ReturnRequests.SingleAsync(r => r.Id == request.Id)).Status);
     }
 
+    [Fact]
+    public async Task A_return_is_refunded_at_most_once_even_with_a_new_idempotency_key()
+    {
+        using var context = _db.CreateContext();
+        var orderId = Order(DemoCustomerHistory.RecentDelivered);
+        var returns = _services.Returns(context);
+        var beanie = (await returns.GetEligibilityAsync(_userId, orderId))!.Lines.Single(l => l.ProductName == "Beanie");
+        var request = (await returns.CreateReturnAsync(_userId, orderId, new[] { new ReturnLineRequest(beanie.OrderItemId, 1) },
+            ReturnReason.NotAsDescribed, null, ActionSource.Customer)).Return!;
+        var refunds = _services.Refunds(context);
+
+        var tooMuch = await refunds.RequestRefundAsync(_userId, orderId, 11.01m, "Returned beanie", ActionSource.Agent, request.Id, "a");
+        var first = await refunds.RequestRefundAsync(_userId, orderId, 11.00m, "Returned beanie", ActionSource.Agent, request.Id, "b");
+        var newKey = await refunds.RequestRefundAsync(_userId, orderId, 11.00m, "Returned beanie", ActionSource.Agent, request.Id, "c");
+        var noKey = await refunds.RequestRefundAsync(_userId, orderId, 1.00m, "Returned beanie", ActionSource.Agent, request.Id);
+
+        Assert.Equal(RefundError.ExceedsReturnValue, tooMuch.Error);
+        Assert.True(first.Succeeded);
+        Assert.Equal(RefundError.ReturnAlreadyRefunded, newKey.Error);
+        Assert.Equal(RefundError.ReturnAlreadyRefunded, noKey.Error);
+        using var verify = _db.CreateContext();
+        Assert.Equal(1, await verify.Refunds.CountAsync(r => r.ReturnRequestId == request.Id));
+    }
+
+    [Fact]
+    public async Task Concurrent_refunds_cannot_together_exceed_the_order_total()
+    {
+        // Two callers both read 16.49 as refundable, then both try to take it.
+        var orderId = Order(DemoCustomerHistory.ReturnedAndRefunded);
+        using var a = _db.CreateContext();
+        using var b = _db.CreateContext();
+        var orderInA = await a.Orders.Include(o => o.Refunds).SingleAsync(o => o.Id == orderId);
+        Assert.Equal(16.49m, RefundService.RefundableAmount(orderInA));
+
+        var winner = await _services.Refunds(b).RequestRefundAsync(_userId, orderId, 16.49m, "Second bottle", ActionSource.Agent, idempotencyKey: "x");
+
+        // The stale copy's write is rejected by the version token instead of refunding a second time.
+        orderInA.Refunds.Add(new Refund { Amount = 16.49m, Reason = "Second bottle", Status = RefundStatus.Issued, CreatedAt = DateTime.UtcNow });
+        orderInA.Touch();
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => a.SaveChangesAsync());
+
+        // What DbRetry does next: drop the stale data and decide again on fresh data.
+        a.ChangeTracker.Clear();
+        var loser = await _services.Refunds(a).RequestRefundAsync(_userId, orderId, 16.49m, "Second bottle", ActionSource.Agent, idempotencyKey: "y");
+
+        Assert.True(winner.Succeeded);
+        Assert.Equal(RefundError.ExceedsRefundable, loser.Error);
+        using var verify = _db.CreateContext();
+        Assert.Equal(16.49m * 2, await verify.Refunds.Where(r => r.OrderId == orderId && r.Status != RefundStatus.Rejected).SumAsync(r => r.Amount));
+    }
+
     // ---------- Cancellation ----------
 
     [Fact]
