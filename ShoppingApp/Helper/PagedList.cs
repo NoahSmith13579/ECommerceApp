@@ -1,4 +1,6 @@
-﻿namespace ShoppingApp.Helper
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace ShoppingApp.Helper
 {
     public class PagedList<T> : List<T>
     {
@@ -20,16 +22,14 @@
         }
 
         /// <summary>
-        /// Converts queryable to a PagedList
+        /// Runs a count query and a single-page query against the source.
+        /// Page numbers below 1 are treated as 1.
         /// </summary>
-        /// <param name="source"></param>
-        /// <param name="pageNumber"></param>
-        /// <param name="pageSize"></param>
-        /// <returns>PagedList</returns>
-        public static PagedList<T> ToPagedList(IQueryable<T> source, int pageNumber, int pageSize)
+        public static async Task<PagedList<T>> ToPagedListAsync(IQueryable<T> source, int pageNumber, int pageSize)
         {
-            var count = source.Count();
-            var items = source.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+            pageNumber = Math.Max(1, pageNumber);
+            var count = await source.CountAsync();
+            var items = await source.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
 
             return new PagedList<T>(items, count, pageNumber, pageSize);
         }

@@ -2,113 +2,76 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 using ShoppingApp.Data;
-using ShoppingApp.Helper;
-using ShoppingApp.Models;
 using ShoppingApp.Services;
 using ShoppingApp.ViewModels;
+
 namespace ShoppingApp.Controllers
 {
+    [Authorize]
     public class ProductViewModelController : Controller
     {
-        private readonly ApplicationDbContext _context;
-        private readonly ShoppingCartService _shoppingCartService;
-        private UserManager<ApplicationUser> _userManager;
+        private const int PageSize = 6;
 
-        public ProductViewModelController(ApplicationDbContext context,
-            UserManager<ApplicationUser> userManager
-            , IShoppingCartService shoppingCartService)
+        private readonly ICatalogService _catalogService;
+        private readonly IShoppingCartService _shoppingCartService;
+        private readonly UserManager<ApplicationUser> _userManager;
+
+        public ProductViewModelController(ICatalogService catalogService,
+            IShoppingCartService shoppingCartService,
+            UserManager<ApplicationUser> userManager)
         {
-            _context = context;
+            _catalogService = catalogService;
+            _shoppingCartService = shoppingCartService;
             _userManager = userManager;
-            _shoppingCartService = (ShoppingCartService)shoppingCartService;
         }
 
+        private string UserId => _userManager.GetUserId(User)!;
+
         /// <summary>
-        /// Get Index ProductViewModel view
+        /// Product catalog filtered by name and/or category
         /// </summary>
-        /// <param name="searchString"></param>
-        /// <param name="categoryId"></param>
-        /// <param name="page"></param>
-        /// <returns></returns>
-        [Authorize]
         [HttpGet]
-        public async Task<IActionResult> Index(string searchString, int? categoryId, int? page)
+        public async Task<IActionResult> Index(string? searchString, int? categoryId, int? page)
         {
+            var cart = await _shoppingCartService.GetShoppingCartAsync(UserId);
+            var products = await _catalogService.SearchProductsAsync(searchString, categoryId, page ?? 1, PageSize);
+            var categories = await _catalogService.GetCategoriesAsync();
 
-            ApplicationUser user = await _userManager.FindByEmailAsync(User.Identity.Name);
-            string userId = user.Id;
-            ShoppingCart cart = await _shoppingCartService.GetShoppingCartAsync(userId);
-            var productList = _context.Products.Select(s => s);
-
-            if (!String.IsNullOrEmpty(searchString))
-            {
-                productList = productList.Where(p => p.Name.Contains(searchString));
-            }
-
-            var categoryList = _context.Categories.Select(c => c);
-            categoryList = categoryList.OrderBy(c => c.Id == categoryId - 1);
-            var categoryDictionary = categoryList
-                .ToDictionary(k => k.Id, v => v.Name);
-            ViewData["CategorySelectList"] = new SelectList(categoryDictionary, "Key", "Value");
-
-            if (categoryId != null)
-            {
-                productList = productList.Where(c => c.CategoryId == categoryId);
-            }
-
-            var cartItems = await _context.ShoppingCartItems.ToListAsync();
-
-            int pageSize = 6;
-            int pageNumber = page ?? 1;
-
-            var pagedProductList = new PagedList<Product>(productList.ToList(), productList.Count(), pageNumber, pageSize);
-            var displayedProductList = PagedList<Product>.ToPagedList(productList, pageNumber, pageSize);
-
+            ViewData["CategorySelectList"] = new SelectList(categories, "Id", "Name", categoryId);
             ViewBag.SearchString = searchString;
             ViewBag.CategoryId = categoryId;
-            ViewBag.PageSize = pageSize;
-            ViewBag.Page = pageNumber;
-            ViewBag.TotalPages = pagedProductList.TotalPages;
-            ViewBag.HasNext = pagedProductList.HasNext;
-            ViewBag.HasPrevious = pagedProductList.HasPrevious;
+            ViewBag.PageSize = PageSize;
+            ViewBag.Page = products.CurrentPage;
+            ViewBag.TotalPages = products.TotalPages;
+            ViewBag.HasNext = products.HasNext;
+            ViewBag.HasPrevious = products.HasPrevious;
 
-            var tables = new ProductViewModel
+            var model = new ProductViewModel
             {
-                Products = displayedProductList,
-                Categories = await categoryList.ToListAsync(),
+                Products = products,
+                Categories = categories,
                 ShoppingCart = cart,
-                CartItems = cartItems
+                CartItems = cart.CartItems,
             };
-            return await Task.Run(() => View(tables));
+            return View(model);
         }
 
         /// <summary>
         /// Adds item to the user's cart
         /// </summary>
-        /// <param name="ProductId"></param>
-        /// <returns>Index view</returns>
-        [Authorize]
-        public async Task<IActionResult> AddItemToCart(int ProductId)
+        public async Task<IActionResult> AddItemToCart(int productId)
         {
-            var user = await _userManager.FindByEmailAsync(User.Identity.Name);
-            string userId = user.Id;
-            await _shoppingCartService.AddItem(userId, ProductId);
+            await _shoppingCartService.AddItem(UserId, productId);
             return RedirectToAction(nameof(Index));
         }
 
         /// <summary>
-        /// Removes item from the user's cart
+        /// Removes one unit of an item from the user's cart
         /// </summary>
-        /// <param name="ProductId"></param>
-        /// <returns>Index view</returns>
-        [Authorize]
-        public async Task<IActionResult> RemoveItemFromCart(int ProductId)
+        public async Task<IActionResult> RemoveItemFromCart(int productId)
         {
-            var user = await _userManager.FindByEmailAsync(User.Identity.Name);
-            string userId = user.Id;
-            await _shoppingCartService.RemoveItem(userId, ProductId);
+            await _shoppingCartService.RemoveItem(UserId, productId);
             return RedirectToAction(nameof(Index));
         }
     }

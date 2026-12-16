@@ -363,3 +363,12 @@ MigrationBackup/
 FodyWeavers.xsd
 /ShoppingApp/Properties/ServiceDependencies/ECommerceShoppingApp - Web Deploy1/profile.arm.json
 /ShoppingApp/Properties/serviceDependencies.ECommerceShoppingApp - Web Deploy1.json
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# Claude Code personal files
+CLAUDE.local.md
+.claude/settings.local.json
