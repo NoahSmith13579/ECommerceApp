@@ -373,6 +373,9 @@ FodyWeavers.xsd
 CLAUDE.local.md
 .claude/settings.local.json
 
+# Personal notes
+*.notes.md
+
 # Python agent service
 .venv/
 .pytest_cache/
