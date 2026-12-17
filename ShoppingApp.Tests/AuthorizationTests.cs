@@ -1,5 +1,13 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+using ShoppingApp.Data.Worlds;
 using ShoppingApp.Models;
 using ShoppingApp.Services;
 
@@ -177,5 +185,130 @@ public class AuthorizationTests : IClassFixture<ShoppingAppFactory>
         var planted = await _factory.WithDbAsync(context =>
             context.Addresses.AsNoTracking().SingleAsync(a => a.Street == "9 Planted St"));
         Assert.Equal($"user-{attacker}", planted.UserId);
+    }
+
+    // ---- Agent API (/api/agent/*) ----
+
+    [Fact]
+    public async Task Agent_api_rejects_requests_without_a_token()
+    {
+        var response = await _factory.CreateClientFor(userName: null).GetAsync("/api/agent/orders");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Agent_api_is_not_authenticated_by_a_browser_sign_in()
+    {
+        // Cookies must never drive the agent API, or a cross-site page could call it as the user.
+        var (name, _, _) = await _factory.CreateDemoUserAsync();
+
+        var response = await _factory.CreateClientFor(name).GetAsync("/api/agent/orders");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Agent_api_rejects_expired_forged_and_unscoped_tokens()
+    {
+        var (_, userId, _) = await _factory.CreateDemoUserAsync();
+        var appKey = _factory.Services.GetRequiredService<AgentSigningKey>();
+        var options = Options.Create(new AgentApiOptions());
+
+        var expired = new AgentTokenService(appKey, new FakeTimeProvider(DateTimeOffset.UtcNow.AddHours(-1)), options).Issue(userId).Token;
+        var forged = new AgentTokenService(new AgentSigningKey(null), TimeProvider.System, options).Issue(userId).Token;
+        var unscoped = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = AgentApiOptions.Issuer,
+            Audience = AgentApiOptions.Audience,
+            Expires = DateTime.UtcNow.AddMinutes(5),
+            Subject = new ClaimsIdentity(new[] { new Claim(JwtRegisteredClaimNames.Sub, userId) }),
+            SigningCredentials = new SigningCredentials(appKey.Key, SecurityAlgorithms.HmacSha256),
+        });
+
+        foreach (var (label, token) in new[] { ("expired", expired), ("forged", forged), ("unscoped", unscoped) })
+        {
+            var response = await _factory.CreateAgentClientWithToken(token).GetAsync("/api/agent/orders");
+            Assert.True(response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden, $"{label}: {response.StatusCode}");
+        }
+    }
+
+    [Fact]
+    public async Task Agent_token_handshake_requires_sign_in_and_antiforgery()
+    {
+        var (name, _, _) = await _factory.CreateDemoUserAsync();
+
+        var anonymous = await _factory.CreateClientFor(userName: null).PostAsync("/api/agent/token", null);
+        var withoutAntiforgery = await _factory.CreateClientFor(name).PostAsync("/api/agent/token", null);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, withoutAntiforgery.StatusCode);
+    }
+
+    [Fact]
+    public async Task Agent_cannot_read_another_users_orders()
+    {
+        var (_, attackerId, _) = await _factory.CreateDemoUserAsync();
+        var (_, _, victimOrders) = await _factory.CreateDemoUserAsync();
+        var agent = _factory.CreateAgentClient(attackerId);
+        var victimOrder = victimOrders[DemoCustomerHistory.RecentDelivered];
+
+        var list = await agent.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/agent/orders?pageSize=50");
+        var detail = await agent.GetAsync($"/api/agent/orders/{victimOrder}");
+        var eligibility = await agent.GetAsync($"/api/agent/orders/{victimOrder}/return-eligibility");
+
+        Assert.DoesNotContain(list.GetProperty("orders").EnumerateArray(), o => victimOrders.Values.Contains(o.GetProperty("id").GetInt32()));
+        Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, eligibility.StatusCode);
+    }
+
+    [Fact]
+    public async Task Agent_cannot_act_on_another_users_orders()
+    {
+        var (_, attackerId, _) = await _factory.CreateDemoUserAsync();
+        var (_, victimId, victimOrders) = await _factory.CreateDemoUserAsync();
+        var agent = _factory.CreateAgentClient(attackerId);
+        var processing = victimOrders[DemoCustomerHistory.Processing];
+        var delivered = victimOrders[DemoCustomerHistory.RecentDelivered];
+        var deliveredItem = await _factory.WithDbAsync(c => c.OrderItems.Where(i => i.OrderID == delivered).Select(i => i.Id).FirstAsync());
+
+        async Task<HttpStatusCode> PostAsync(string url, object body)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = JsonContent.Create(body) };
+            request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            return (await agent.SendAsync(request)).StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.NotFound, await PostAsync($"/api/agent/orders/{processing}/cancel", new { }));
+        Assert.Equal(HttpStatusCode.NotFound, await PostAsync($"/api/agent/orders/{delivered}/returns",
+            new { items = new[] { new { orderItemId = deliveredItem, quantity = 1 } }, reason = "Damaged" }));
+        Assert.Equal(HttpStatusCode.NotFound, await PostAsync($"/api/agent/orders/{delivered}/refunds", new { amount = 1m, reason = "x" }));
+        Assert.Equal(HttpStatusCode.NotFound, await PostAsync("/api/agent/tickets",
+            new { subject = "s", description = "d", orderId = delivered }));
+
+        var victim = await _factory.WithDbAsync(async c => new
+        {
+            Status = await c.Orders.Where(o => o.Id == processing).Select(o => o.Status).SingleAsync(),
+            Returns = await c.ReturnRequests.CountAsync(r => r.OrderId == delivered),
+            Refunds = await c.Refunds.CountAsync(r => r.OrderId == delivered),
+            Tickets = await c.SupportTickets.CountAsync(t => t.OrderId == delivered),
+        });
+        Assert.Equal(OrderStatus.Processing, victim.Status);
+        Assert.Equal(0, victim.Returns);
+        Assert.Equal(0, victim.Refunds);
+        Assert.Equal(0, victim.Tickets);
+    }
+
+    [Fact]
+    public async Task Agent_tickets_list_shows_only_the_token_users_tickets()
+    {
+        var (_, attackerId, _) = await _factory.CreateDemoUserAsync();
+        var (_, victimId, _) = await _factory.CreateDemoUserAsync();
+
+        var tickets = await _factory.CreateAgentClient(attackerId).GetFromJsonAsync<System.Text.Json.JsonElement>("/api/agent/tickets");
+
+        var victimTicketIds = await _factory.WithDbAsync(c => c.SupportTickets.Where(t => t.UserId == victimId).Select(t => t.Id).ToListAsync());
+        Assert.NotEmpty(victimTicketIds);
+        Assert.DoesNotContain(tickets.EnumerateArray(), t => victimTicketIds.Contains(t.GetProperty("id").GetInt32()));
     }
 }

@@ -19,6 +19,9 @@ namespace ShoppingApp.Services
         public int StartsPerHourPerIp { get; set; } = 10;
     }
 
+    /// <param name="OrderIds">Order id for each seeded support situation (see <see cref="DemoCustomerHistory"/>).</param>
+    public record GuestAccount(ApplicationUser User, IReadOnlyDictionary<string, int> OrderIds);
+
     /// <summary>
     /// "Try the demo": each visitor gets a private, password-less account pre-filled with
     /// <see cref="DemoCustomerHistory"/>, so visitors never see or change each other's data.
@@ -26,7 +29,7 @@ namespace ShoppingApp.Services
     public interface IGuestAccountService
     {
         /// <summary>Deletes expired guests, then creates and seeds a new one. The caller signs it in.</summary>
-        Task<ApplicationUser> CreateGuestAsync();
+        Task<GuestAccount> CreateGuestAsync();
 
         /// <summary>Deletes guest accounts older than the configured lifetime, with all their data. Returns how many.</summary>
         Task<int> DeleteExpiredGuestsAsync();
@@ -50,7 +53,7 @@ namespace ShoppingApp.Services
             _logger = logger;
         }
 
-        public async Task<ApplicationUser> CreateGuestAsync()
+        public async Task<GuestAccount> CreateGuestAsync()
         {
             await DeleteExpiredGuestsAsync();
 
@@ -72,9 +75,9 @@ namespace ShoppingApp.Services
                     string.Join("; ", created.Errors.Select(e => e.Description)));
             }
 
-            await DemoCustomerHistory.SeedAsync(_context, user.Id, now);
+            var orders = await DemoCustomerHistory.SeedAsync(_context, user.Id, now);
             await _context.SaveChangesAsync();
-            return user;
+            return new GuestAccount(user, orders.ToDictionary(kv => kv.Key, kv => kv.Value.Id));
         }
 
         public async Task<int> DeleteExpiredGuestsAsync()

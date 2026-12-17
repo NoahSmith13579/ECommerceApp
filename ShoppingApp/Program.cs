@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.Data.SqlClient;
+using ShoppingApp.Api;
 using ShoppingApp.Data;
 using ShoppingApp.Services;
 
@@ -14,7 +16,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-builder.Services.AddControllersWithViews();
+// Enums travel as their names in JSON (the agent API), as they are stored in the database.
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // Google sign-in is optional so the app can run locally, in tests and in evals without OAuth secrets.
 var googleClientId = configuration["Authentication:Google:ClientId"];
@@ -45,6 +49,9 @@ builder.Services.AddScoped<ISupportTicketService, SupportTicketService>();
 builder.Services.AddScoped<IGuestAccountService, GuestAccountService>();
 builder.Services.AddSingleton<IPolicyDocumentProvider>(sp => new PolicyDocumentProvider(sp.GetRequiredService<IWebHostEnvironment>()));
 
+// /api/agent/*: the support agent's tools, called with a short-lived per-user token. /api/eval/*: evals only.
+builder.Services.AddAgentApi(configuration);
+
 // "Try the demo" creates an account per click; cap it per client IP.
 builder.Services.AddRateLimiter(options =>
 {
@@ -61,6 +68,11 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+if (app.Services.GetRequiredService<AgentSigningKey>().IsEphemeral)
+{
+    app.Logger.LogWarning("AgentApi:SigningKey is not set; agent tokens are signed with a key generated at startup.");
+}
+
 // Graceful fallback while a serverless Azure SQL database resumes from auto-pause.
 app.Use(async (context, next) =>
 {
@@ -74,6 +86,13 @@ app.Use(async (context, next) =>
         logger.LogWarning(ex, "Database warming up after idle...");
 
         context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        context.Response.Headers.RetryAfter = "10";
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            // The agent's client retries 503s with backoff.
+            await context.Response.WriteAsJsonAsync(new AgentError("DatabaseWakingUp", "The database is resuming; retry shortly."));
+            return;
+        }
         await context.Response.WriteAsync(@"
             <html><head><meta http-equiv='refresh' content='10'></head>
             <body style='font-family:sans-serif;text-align:center;margin-top:20vh;'>

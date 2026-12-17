@@ -9,6 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ShoppingApp.Data;
+using ShoppingApp.Data.Worlds;
+using ShoppingApp.Services;
 
 namespace ShoppingApp.Tests;
 
@@ -53,6 +55,31 @@ public class ShoppingAppFactory : WebApplicationFactory<Program>
         return client;
     }
 
+    /// <summary>A client that calls /api/agent/* with an agent token for userId (and no test sign-in).</summary>
+    public HttpClient CreateAgentClient(string userId) => CreateAgentClientWithToken(IssueAgentToken(userId));
+
+    public HttpClient CreateAgentClientWithToken(string token)
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        return client;
+    }
+
+    public string IssueAgentToken(string userId) => Services.GetRequiredService<IAgentTokenService>().Issue(userId).Token;
+
+    /// <summary>A fresh user (name for X-Test-User, id for agent tokens) with the demo order history.</summary>
+    public async Task<(string Name, string UserId, IReadOnlyDictionary<string, int> Orders)> CreateDemoUserAsync()
+    {
+        var name = $"d{Guid.NewGuid():N}";
+        return await WithDbAsync(async context =>
+        {
+            var user = TestDatabase.AddUser(context, name);
+            var orders = await DemoCustomerHistory.SeedAsync(context, user.Id, DateTime.UtcNow);
+            await context.SaveChangesAsync();
+            return (name, user.Id, (IReadOnlyDictionary<string, int>)orders.ToDictionary(kv => kv.Key, kv => kv.Value.Id));
+        });
+    }
+
     /// <summary>Runs a block against the app's database in its own scope.</summary>
     public async Task<T> WithDbAsync<T>(Func<ApplicationDbContext, Task<T>> action)
     {
@@ -85,6 +112,19 @@ public class ShoppingAppFactory : WebApplicationFactory<Program>
         {
             File.Delete(_databasePath);
         }
+    }
+}
+
+/// <summary>The app with /api/eval/* turned on (it is off by default, as in production).</summary>
+public class EvalEnabledAppFactory : ShoppingAppFactory
+{
+    public const string EvalKey = "test-eval-key";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("Eval:Enabled", "true");
+        builder.UseSetting("Eval:ApiKey", EvalKey);
     }
 }
 
