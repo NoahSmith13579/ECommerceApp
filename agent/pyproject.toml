@@ -1,0 +1,32 @@
+[project]
+name = "support-agent"
+version = "0.1.0"
+description = "Customer-support agent for ShoppingApp: calls the shop's /api/agent tools on behalf of one signed-in user."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "httpx>=0.28",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "uvicorn[standard]>=0.32",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pyright>=1.1.390",
+    "pytest>=8.3",
+    # Pinned to a minor version: ruff's default rule set changes between minors.
+    "ruff>=0.17,<0.18",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# anyio's pytest plugin (installed with httpx) runs the async tests.
+markers = ["anyio"]

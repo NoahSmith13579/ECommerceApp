@@ -372,3 +372,8 @@ FodyWeavers.xsd
 # Claude Code personal files
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Python agent service
+.venv/
+.pytest_cache/
+*.egg-info/

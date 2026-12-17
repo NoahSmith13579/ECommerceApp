@@ -1,0 +1,8 @@
+{
+  "include": ["agent"],
+  "exclude": ["agent/.venv", "**/__pycache__"],
+  "extraPaths": ["agent/src"],
+  "venvPath": "agent",
+  "venv": ".venv",
+  "pythonVersion": "3.12"
+}

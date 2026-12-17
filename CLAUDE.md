@@ -20,7 +20,13 @@ evaluation harness that measures it. The roadmap is at the bottom.
   - `Migrations/` – EF migrations, **SQL Server only**
 - `ShoppingApp.Tests/` – xUnit: service/domain tests on in-memory SQLite with `FakeTimeProvider`
   (`TestServices`), HTTP tests via `WebApplicationFactory` (`ShoppingAppFactory`)
-- `.github/workflows/master_ecommerceshoppingapp.yml` – build + test on PRs and pushes; deploy to Azure only from `master`
+- `agent/` – Python 3.12 support-agent service (`src/support_agent/`): `shop_client.py` (async client for
+  `/api/agent/*`: retries 429/5xx/network with backoff + full jitter + Retry-After, same `Idempotency-Key` on
+  every attempt; typed `ShopApiError`/`ShopAuthError`/`ShopUnavailableError`), `config.py` (env `SUPPORT_AGENT_*`),
+  `app.py` (FastAPI). Tests in `agent/tests` use `httpx.MockTransport`, never a live shop;
+  `scripts/smoke_live.py` drives a running shop. CI runs ruff (default rules, pinned minor), pyright and pytest.
+- `.github/workflows/master_ecommerceshoppingapp.yml` – .NET build + test and agent pytest on PRs and pushes;
+  deploy to Azure only from `master`
 
 ## Commands
 
@@ -33,6 +39,19 @@ dotnet run --project ShoppingApp            # Development env → SQLite file Sh
 cd ShoppingApp && dotnet tool restore       # once, for dotnet-ef
 cd ShoppingApp && dotnet ef migrations add <Name>   # always generates SQL Server migrations
 ```
+
+Agent service (from `agent/`; Python 3.12 via the `py` launcher on Windows):
+
+```bash
+py -3.12 -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"   # once
+.venv/Scripts/python -m pytest -q
+.venv/Scripts/ruff check . && .venv/Scripts/ruff format .
+cd .. && agent/.venv/Scripts/pyright                                       # config: /pyrightconfig.json
+.venv/Scripts/python -m uvicorn support_agent.app:app --reload --port 8000
+```
+
+To drive the real shop from Python, run it with `Eval__Enabled=true` and `Eval__ApiKey=<any>`, then
+`POST /api/eval/reset` with `X-Eval-Key` for a seeded customer and a token.
 
 Delete `ShoppingApp/shoppingapp.dev.db` to reset local data, and after any entity change (SQLite uses
 `EnsureCreated`, which never alters an existing file). Locally, "Try the demo" on the home page gives a
