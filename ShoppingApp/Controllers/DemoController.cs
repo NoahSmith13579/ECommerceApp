@@ -28,7 +28,7 @@ namespace ShoppingApp.Controllers
         public async Task<IActionResult> Start()
         {
             var guest = await _guests.CreateGuestAsync();
-            await _signInManager.SignInAsync(guest, isPersistent: false);
+            await _signInManager.SignInAsync(guest.User, isPersistent: false);
             TempData["Message"] = "You're signed in to a private demo account. It already has some orders to explore, and it's deleted after 24 hours.";
             return RedirectToAction("Index", "OrderArchiveViewModel");
         }

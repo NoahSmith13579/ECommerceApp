@@ -11,6 +11,8 @@ evaluation harness that measures it. The roadmap is at the bottom.
   - `Services/` – business logic: cart, orders (checkout, cancel), returns, refunds, support tickets,
     catalog, addresses, `FulfillmentSimulator`, `GuestAccountService` (demo accounts), `ShopPolicy`
     (policy numbers), `Idempotency.cs` (keys + `DbRetry`), `PolicyDocumentProvider`
+  - `Api/` – the agent API: `/api/agent/*` tool controllers (`AgentApiControllerBase`), DTOs (the tool
+    contract), the token handshake (`AgentTokenController`), `EvalController` (`/api/eval/reset`), `AgentApiSetup`
   - `Data/` – `ApplicationDbContext`, `DatabaseSetup.cs` (provider choice, migrate/seed at startup), `SeedData.cs` (catalog)
   - `Data/Worlds/` – deterministic seed histories: `OrderHistoryBuilder` (place/ship/scan/deliver/return/refund
     primitives relative to a fixed `now`) and `DemoCustomerHistory` (one order per support situation)
@@ -84,6 +86,14 @@ seeded account.
   inside `Database.CreateExecutionStrategy().ExecuteAsync(...)`.
 - Business rules return result records with an error enum (e.g. `RefundError.ExceedsRefundable`), not
   exceptions; these map 1:1 onto agent tool errors in Phase 2.
+- **Agent API** (`/api/agent/*`): authenticated only by the agent bearer token (JWT, 15 min, `sub` = user id,
+  `scope=agent`), never by cookies. The browser gets one from `POST /api/agent/token` (cookie + antiforgery).
+  Controllers derive from `AgentApiControllerBase`, return DTOs from `Api/AgentDtos.cs` (never entities), and
+  record `ActionSource.Agent`. Errors are `AgentError { error, message, details }`: 400 malformed, 404 not found
+  (incl. other users' records), 409 key reused, 422 business rule, 429 rate limit, 503 database waking up.
+  Creating calls require an `Idempotency-Key` header (201 new, 200 replay). `AgentApi:SigningKey` (base64, ≥32
+  bytes) signs tokens; unset means a random key per process. `/api/eval/*` needs `Eval:Enabled` + `Eval:ApiKey`
+  and never runs in Production.
 - State-changing actions record an `ActionSource` (Customer, Agent, Staff, System) for audit and eval grading.
 
 ## Workflow
@@ -107,6 +117,7 @@ Hosting: the .NET app runs on a **Windows** App Service plan. The Python agent s
    deterministic seed "worlds", guest demo account, idempotency + retries. *(`phase-1-domain`)*
 2. Agent API in .NET – user-scoped `/api/agent/*` JSON tools (idempotency key per mutating call),
    token handshake, Eval-only reset endpoint; the Python client retries 429/5xx/503 with backoff + jitter.
+   *(`phase-2-agent-api`)*
 3. Python agent service – provider interface + cache, triage router → specialists → policy guard,
    escalation, per-turn traces.
 4. Chat widget + Azure deployment of the agent service with rate limits and budget caps.

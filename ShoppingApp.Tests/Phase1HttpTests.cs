@@ -210,8 +210,8 @@ public class Phase1HttpTests : IClassFixture<ShoppingAppFactory>
     {
         using var scope = _factory.Services.CreateScope();
         var guests = scope.ServiceProvider.GetRequiredService<IGuestAccountService>();
-        var expired = await guests.CreateGuestAsync();
-        var fresh = await guests.CreateGuestAsync();
+        var expired = (await guests.CreateGuestAsync()).User;
+        var fresh = (await guests.CreateGuestAsync()).User;
         var (regularName, regularId, _) = await DemoUserAsync();
 
         await _factory.WithDbAsync(c => c.Users.Where(u => u.Id == expired.Id)
