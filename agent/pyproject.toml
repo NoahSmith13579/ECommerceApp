@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Customer-support agent for ShoppingApp: calls the shop's /api/agent tools on behalf of one signed-in user."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "anthropic>=2.22,<3",
     "fastapi>=0.115",
     "httpx>=0.28",
     "pydantic>=2.9",
