@@ -380,3 +380,5 @@ CLAUDE.local.md
 .venv/
 .pytest_cache/
 *.egg-info/
+agent/.llm-cache/
+agent/traces/

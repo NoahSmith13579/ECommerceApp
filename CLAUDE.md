@@ -22,9 +22,19 @@ evaluation harness that measures it. The roadmap is at the bottom.
   (`TestServices`), HTTP tests via `WebApplicationFactory` (`ShoppingAppFactory`)
 - `agent/` – Python 3.12 support-agent service (`src/support_agent/`): `shop_client.py` (async client for
   `/api/agent/*`: retries 429/5xx/network with backoff + full jitter + Retry-After, same `Idempotency-Key` on
-  every attempt; typed `ShopApiError`/`ShopAuthError`/`ShopUnavailableError`), `config.py` (env `SUPPORT_AGENT_*`),
-  `app.py` (FastAPI). Tests in `agent/tests` use `httpx.MockTransport`, never a live shop;
-  `scripts/smoke_live.py` drives a running shop. CI runs ruff (default rules, pinned minor), pyright and pytest.
+  every attempt; typed `ShopApiError`/`ShopAuthError`/`ShopUnavailableError`), `config.py` (env `SUPPORT_AGENT_*`;
+  `AgentConfig` = what evals vary: orchestration multi/single, guard on/off, models, effort, limits), `app.py` (FastAPI:
+  `/conversations`, `/messages`, `/actions/{id}` confirm/decline; the browser's shop token per request, never stored)
+  - `llm/` – provider-neutral `messages.py`, `LLMProvider` protocol, `AnthropicProvider` (official SDK),
+    `ScriptedProvider` (tests/offline), `CachingProvider` record/replay (`off`/`record`/`replay`), `pricing.py`
+  - `orchestrator.py` (`SupportAgent`: one turn = settle pending action → `router.py` → specialist tool loop →
+    reply; auto-escalates on step limit, repeated guard blocks or LLM failure), `specialists.py` (prompt + tool
+    subset each; `generalist` = single-agent mode), `tools.py` (tool specs + `ToolRunner`), `actions.py`
+    (action args, summaries, execution), `guard.py` (policy guard, pure function), `conversation.py` (in-memory
+    store, pending action, one ticket per conversation), `tracing.py` (`TurnTrace` spans + cost → JSONL)
+  - Tests in `agent/tests` use `httpx.MockTransport` (`fake_shop.py`) and `ScriptedProvider`, never a live shop
+    or model; `scripts/smoke_live.py` drives a running shop, `scripts/chat_live.py` chats with it via a real model.
+  CI runs ruff (default rules, pinned minor), pyright and pytest.
 - `.github/workflows/master_ecommerceshoppingapp.yml` – .NET build + test and agent pytest on PRs and pushes;
   deploy to Azure only from `master`
 
@@ -51,7 +61,15 @@ cd .. && agent/.venv/Scripts/pyright                                       # con
 ```
 
 To drive the real shop from Python, run it with `Eval__Enabled=true` and `Eval__ApiKey=<any>`, then
-`POST /api/eval/reset` with `X-Eval-Key` for a seeded customer and a token.
+`POST /api/eval/reset` with `X-Eval-Key` for a seeded customer and a token. Model calls need credentials
+(`ant auth login` or `ANTHROPIC_API_KEY`); defaults are cheap (`claude-haiku-5-5`), and
+`SUPPORT_AGENT_LLM_CACHE_MODE=record` avoids paying twice for an identical request.
+
+Agent invariants: actions (cancel/return/refund) never run when the model calls them – they are guard-checked,
+stored as the conversation's single pending action and run by code only after the customer confirms (guard
+re-checked on fresh data, idempotency key fixed at proposal time). A proposal lives for one turn. New guard
+rules get a test in `agent/tests/test_guard.py`; policy numbers stay out of the agent (it reads shop data and
+`Policies/*.md` instead).
 
 Delete `ShoppingApp/shoppingapp.dev.db` to reset local data, and after any entity change (SQLite uses
 `EnsureCreated`, which never alters an existing file). Locally, "Try the demo" on the home page gives a
@@ -138,7 +156,7 @@ Hosting: the .NET app runs on a **Windows** App Service plan. The Python agent s
    token handshake, Eval-only reset endpoint; the Python client retries 429/5xx/503 with backoff + jitter.
    *(`phase-2-agent-api`)*
 3. Python agent service – provider interface + cache, triage router → specialists → policy guard,
-   escalation, per-turn traces.
+   escalation, per-turn traces. *(`phase-3-agent-service`)*
 4. Chat widget + Azure deployment of the agent service with rate limits and budget caps.
 5. Eval harness – YAML scenarios, simulated customer, state/trajectory/LLM-judge graders,
    adversarial set, pass^k, cost/latency.
