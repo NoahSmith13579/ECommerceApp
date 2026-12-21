@@ -37,6 +37,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.Configure<ShopPolicy>(configuration.GetSection(ShopPolicy.SectionName));
 builder.Services.Configure<FulfillmentSimulationOptions>(configuration.GetSection(FulfillmentSimulationOptions.SectionName));
 builder.Services.Configure<DemoOptions>(configuration.GetSection(DemoOptions.SectionName));
+// The support chat widget: shown only when SupportChat:AgentUrl points at a deployed agent service.
+builder.Services.Configure<SupportChatOptions>(configuration.GetSection(SupportChatOptions.SectionName));
 
 builder.Services.AddScoped<IShoppingCartService, ShoppingCartService>();
 builder.Services.AddScoped<IOrderService, OrderService>();

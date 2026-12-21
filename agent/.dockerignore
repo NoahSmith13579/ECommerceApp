@@ -1,0 +1,13 @@
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.llm-cache
+traces
+tests
+scripts
+.env
+*.egg-info
+build
+dist

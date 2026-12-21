@@ -1,12 +1,13 @@
 """Settings, read from environment variables prefixed SUPPORT_AGENT_ (or a .env file)."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, HttpUrl, SecretStr
+from pydantic import BaseModel, HttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .llm import CacheMode, Effort
+from .llm.pricing import PRICES
 
 
 class RetryPolicy(BaseModel):
@@ -67,5 +68,54 @@ class Settings(AgentConfig, BaseSettings):
     # Include the trace in chat responses (development and evals; never for real customers).
     expose_traces: bool = False
 
+    # Also log one line per turn (outcome, cost, duration) to the support_agent.turns logger.
+    trace_log: bool = True
+
     conversation_ttl_minutes: int = 120
     max_conversations: int = 1000
+    # Turns in one conversation; after that the customer starts a new one (bounds history and cost).
+    max_turns_per_conversation: int = 40
+
+    # ---- Serving the chat widget ----
+
+    # Browser origins allowed to call the service (CORS), e.g. ["https://shop.example.com"]. Empty: none.
+    allowed_origins: list[str] = []
+    # Reverse proxies in front of the service that append the client to X-Forwarded-For (Azure Container
+    # Apps ingress: 1). 0 trusts no header and uses the connection's address.
+    trusted_proxy_hops: int = 0
+
+    # Rate limits; 0 turns one off.
+    ip_requests_per_minute: int = 30
+    user_messages_per_minute: int = 8
+    user_conversations_per_hour: int = 20
+
+    # Daily model spend caps in USD (UTC days), for the whole service and per user. Empty: no cap.
+    daily_budget_usd: float | None = 2.0
+    user_daily_budget_usd: float | None = 0.10
+    # Where today's spend is saved, so a restart does not reset it. Empty: memory only.
+    budget_state_file: Path | None = None
+
+    @field_validator("trace_dir", "budget_state_file", mode="before")
+    @classmethod
+    def _empty_path_is_none(cls, value: object) -> object:
+        # An empty environment variable would otherwise become Path("."): the working directory.
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("daily_budget_usd", "user_daily_budget_usd", mode="before")
+    @classmethod
+    def _empty_cap_is_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @model_validator(mode="after")
+    def _caps_need_prices(self) -> Self:
+        """A budget cap counts cost from the price table, so every model it uses must have a price."""
+        if self.daily_budget_usd is None and self.user_daily_budget_usd is None:
+            return self
+        unpriced = {self.router_model, self.specialist_model} - PRICES.keys()
+        if unpriced:
+            raise ValueError(
+                f"No price for {', '.join(sorted(unpriced))}: add it to llm/pricing.py, "
+                "or turn off the budget caps (empty SUPPORT_AGENT_DAILY_BUDGET_USD and "
+                "SUPPORT_AGENT_USER_DAILY_BUDGET_USD)."
+            )
+        return self

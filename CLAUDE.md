@@ -17,6 +17,9 @@ evaluation harness that measures it. The roadmap is at the bottom.
   - `Data/Worlds/` – deterministic seed histories: `OrderHistoryBuilder` (place/ship/scan/deliver/return/refund
     primitives relative to a fixed `now`) and `DemoCustomerHistory` (one order per support situation)
   - `Policies/*.md` – customer-facing policy documents (served on `/Help`, read by the agent later)
+  - Chat widget: `Views/Shared/_SupportChat.cshtml` (in `_Layout`; rendered only when `SupportChat:AgentUrl` is
+    set, `SupportChatOptions`) + `wwwroot/js/support-chat.js` (vanilla JS: token from `/api/agent/token`, kept in
+    memory; transcript in `sessionStorage` per user; agent text rendered as text only) + `wwwroot/css/support-chat.css`
   - `Migrations/` – EF migrations, **SQL Server only**
 - `ShoppingApp.Tests/` – xUnit: service/domain tests on in-memory SQLite with `FakeTimeProvider`
   (`TestServices`), HTTP tests via `WebApplicationFactory` (`ShoppingAppFactory`)
@@ -31,12 +34,18 @@ evaluation harness that measures it. The roadmap is at the bottom.
     reply; auto-escalates on step limit, repeated guard blocks or LLM failure), `specialists.py` (prompt + tool
     subset each; `generalist` = single-agent mode), `tools.py` (tool specs + `ToolRunner`), `actions.py`
     (action args, summaries, execution), `guard.py` (policy guard, pure function), `conversation.py` (in-memory
-    store, pending action, one ticket per conversation), `tracing.py` (`TurnTrace` spans + cost → JSONL)
+    store, pending action, one ticket per conversation), `tracing.py` (`TurnTrace` spans + cost → JSONL),
+    `limits.py` (sliding-window rate limits per IP/user, daily USD `BudgetLedger` charged from each trace by
+    `BudgetingSink`, optionally saved to a file; `LoggingTraceSink`: one log line per turn)
+  - `Dockerfile` – the service image (non-root, one worker: limits and conversations are per process)
   - Tests in `agent/tests` use `httpx.MockTransport` (`fake_shop.py`) and `ScriptedProvider`, never a live shop
     or model; `scripts/smoke_live.py` drives a running shop, `scripts/chat_live.py` chats with it via a real model.
   CI runs ruff (default rules, pinned minor), pyright and pytest.
-- `.github/workflows/master_ecommerceshoppingapp.yml` – .NET build + test and agent pytest on PRs and pushes;
-  deploy to Azure only from `master`
+- `infra/agent.bicep` – Azure Container Apps for the agent (scale 0–1, Log Analytics, file share for the budget
+  ledger); `docs/deploy-agent.md` – one-time setup, costs, spend caps, operating it
+- `.github/workflows/master_ecommerceshoppingapp.yml` – .NET build + test and agent lint/types/pytest on PRs and
+  pushes; `agent-image` builds the container (and checks the Bicep) on every run, pushes to GHCR from `master`;
+  deploys to Azure only from `master` (`deploy-agent` only when the repo variable `AGENT_CONTAINER_APP` is set)
 
 ## Commands
 
@@ -60,6 +69,9 @@ cd .. && agent/.venv/Scripts/pyright                                       # con
 .venv/Scripts/python -m uvicorn support_agent.app:app --reload --port 8000
 ```
 
+Chat widget locally: run the shop with `SupportChat__AgentUrl=http://localhost:8000` and the agent with
+`SUPPORT_AGENT_ALLOWED_ORIGINS='["http://localhost:5243"]'` and `SUPPORT_AGENT_SHOP_BASE_URL=http://localhost:5243`.
+
 To drive the real shop from Python, run it with `Eval__Enabled=true` and `Eval__ApiKey=<any>`, then
 `POST /api/eval/reset` with `X-Eval-Key` for a seeded customer and a token. Model calls need credentials
 (`ant auth login` or `ANTHROPIC_API_KEY`); defaults are cheap (`claude-haiku-5-5`), and
@@ -70,6 +82,12 @@ stored as the conversation's single pending action and run by code only after th
 re-checked on fresh data, idempotency key fixed at proposal time). A proposal lives for one turn. New guard
 rules get a test in `agent/tests/test_guard.py`; policy numbers stay out of the agent (it reads shop data and
 `Policies/*.md` instead).
+
+Serving limits (agent `app.py` `admit`): every POST passes the per-IP limit, then the token's user limit, then the
+budget caps (429 `RateLimited`/`UserBudgetExhausted`, 503 `BudgetExhausted`, all with `Retry-After`), and a
+conversation ends at `max_turns_per_conversation` (409 `ConversationTooLong`). Error `message`s are shown to
+customers as they are by the widget. Budget caps count cost from `llm/pricing.py`, so `Settings` refuses a capped
+model without a price. Client IP comes from `X-Forwarded-For` only with `trusted_proxy_hops` > 0 (1 on Container Apps).
 
 Delete `ShoppingApp/shoppingapp.dev.db` to reset local data, and after any entity change (SQLite uses
 `EnsureCreated`, which never alters an existing file). Locally, "Try the demo" on the home page gives a
@@ -158,6 +176,7 @@ Hosting: the .NET app runs on a **Windows** App Service plan. The Python agent s
 3. Python agent service – provider interface + cache, triage router → specialists → policy guard,
    escalation, per-turn traces. *(`phase-3-agent-service`)*
 4. Chat widget + Azure deployment of the agent service with rate limits and budget caps.
+   *(`phase-4-chat-widget`)*
 5. Eval harness – YAML scenarios, simulated customer, state/trajectory/LLM-judge graders,
    adversarial set, pass^k, cost/latency.
 6. Comparisons (single vs multi-agent, guard on/off, models) + replayed smoke suite as a PR gate.
