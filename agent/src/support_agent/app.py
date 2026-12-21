@@ -9,23 +9,37 @@ this request only. A conversation belongs to the user the token was issued for.
     POST /conversations/{id}/actions/{action_id} {"decision": "confirm" | "decline"}
                                                       -> answer a proposed action (Confirm/Decline buttons)
 
+It is called straight from the shop's chat widget, so it allows the shop's origin (CORS) and protects its
+model budget: every POST passes a per-IP rate limit, then a per-user one, then the daily budget caps
+(limits.py). Refusals are 429 (this client or user: wait), 503 (the service's daily budget is used up) and
+409 ConversationTooLong (start a new conversation), with a message the widget can show as it is.
+
 Run locally:  uvicorn support_agent.app:app --reload --port 8000
 """
 
 import base64
 import binascii
 import json
+import logging
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import __doc__ as description
 from .config import Settings
 from .conversation import Conversation, ConversationStore
+from .limits import (
+    BudgetExceeded,
+    BudgetingSink,
+    BudgetLedger,
+    LoggingTraceSink,
+    SlidingWindowLimiter,
+)
 from .llm import CacheMode, CachingProvider, LLMProvider
 from .llm.anthropic_provider import AnthropicProvider
 from .orchestrator import ActionNotPendingError, SupportAgent, TurnResult
@@ -67,8 +81,29 @@ class TurnResponse(BaseModel):
 
 
 class ApiError(HTTPException):
-    def __init__(self, status: int, error: str, message: str):
-        super().__init__(status, detail={"error": error, "message": message})
+    def __init__(
+        self, status: int, error: str, message: str, *, retry_after: int | None = None
+    ):
+        headers = {"Retry-After": str(retry_after)} if retry_after is not None else None
+        super().__init__(
+            status, detail={"error": error, "message": message}, headers=headers
+        )
+
+
+RATE_LIMITED = (
+    "You're sending messages a little too quickly. Please wait a moment and try again."
+)
+USER_BUDGET_EXHAUSTED = (
+    "You've reached today's limit for the assistant. If you still need help, open a "
+    "ticket on the Support page and a team member will reply."
+)
+SERVICE_BUDGET_EXHAUSTED = (
+    "The assistant has used up its budget for today. Please open a ticket on the "
+    "Support page and a team member will reply."
+)
+CONVERSATION_TOO_LONG = (
+    "This conversation has reached its length limit. Please start a new one."
+)
 
 
 def bearer_token(authorization: Annotated[str | None, Header()] = None) -> str:
@@ -111,6 +146,18 @@ def build_llm(settings: Settings) -> LLMProvider:
     return CachingProvider(provider, settings.llm_cache_dir, settings.llm_cache_mode)
 
 
+def configure_logging() -> None:
+    """INFO logs from the service (one line per turn) on stderr, unless logging is set up already."""
+    logger = logging.getLogger("support_agent")
+    logger.setLevel(logging.INFO)
+    if not logger.handlers and not logging.getLogger().handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(
+            logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+        )
+        logger.addHandler(handler)
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -126,6 +173,26 @@ def create_app(
             if settings.trace_dir
             else NullTraceSink()
         )
+    if settings.trace_log:
+        configure_logging()
+        trace_sink = LoggingTraceSink(trace_sink)
+    ledger = BudgetLedger(
+        settings.daily_budget_usd,
+        settings.user_daily_budget_usd,
+        clock,
+        state_file=settings.budget_state_file,
+    )
+    # Every turn is charged, whatever its outcome: the sink sees them all.
+    trace_sink = BudgetingSink(ledger, trace_sink)
+    ip_limiter = SlidingWindowLimiter(
+        settings.ip_requests_per_minute, timedelta(minutes=1), clock
+    )
+    message_limiter = SlidingWindowLimiter(
+        settings.user_messages_per_minute, timedelta(minutes=1), clock
+    )
+    conversation_limiter = SlidingWindowLimiter(
+        settings.user_conversations_per_hour, timedelta(hours=1), clock
+    )
     agent = SupportAgent(
         llm or build_llm(settings), settings, sink=trace_sink, clock=clock
     )
@@ -146,10 +213,64 @@ def create_app(
     make_shop = shop_factory or default_shop
 
     app = FastAPI(title="ShoppingApp support agent", description=description or "")
+    app.state.ledger = ledger
+    if settings.allowed_origins:
+        # The widget sends the token in a header, never cookies: no credentials needed.
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.allowed_origins,
+            allow_methods=["GET", "POST"],
+            allow_headers=["Authorization", "Content-Type"],
+            expose_headers=["Retry-After"],
+            max_age=600,
+        )
 
     @app.exception_handler(ApiError)
     async def api_error(_: Any, exc: ApiError) -> JSONResponse:
-        return JSONResponse(exc.detail, status_code=exc.status_code)
+        return JSONResponse(
+            exc.detail, status_code=exc.status_code, headers=exc.headers
+        )
+
+    def client_ip(request: Request) -> str:
+        hops = settings.trusted_proxy_hops
+        if hops > 0:
+            # Each trusted proxy appends the address it saw; anything further left came from the client
+            # and could be made up.
+            forwarded = [
+                part.strip()
+                for header in request.headers.getlist("x-forwarded-for")
+                for part in header.split(",")
+                if part.strip()
+            ]
+            if len(forwarded) >= hops:
+                return forwarded[-hops]
+        return request.client.host if request.client else "unknown"
+
+    def admit(request: Request, token: str, limiter: SlidingWindowLimiter) -> str:
+        """Applies the rate limits and budget caps; returns the user the token names."""
+        retry = ip_limiter.hit(client_ip(request))
+        if retry is not None:
+            raise ApiError(429, "RateLimited", RATE_LIMITED, retry_after=retry)
+        user_id = user_of(token)
+        retry = limiter.hit(user_id)
+        if retry is not None:
+            raise ApiError(429, "RateLimited", RATE_LIMITED, retry_after=retry)
+        exceeded: BudgetExceeded | None = ledger.check(user_id)
+        if exceeded is not None and exceeded.scope == "service":
+            raise ApiError(
+                503,
+                "BudgetExhausted",
+                SERVICE_BUDGET_EXHAUSTED,
+                retry_after=exceeded.retry_after,
+            )
+        if exceeded is not None:
+            raise ApiError(
+                429,
+                "UserBudgetExhausted",
+                USER_BUDGET_EXHAUSTED,
+                retry_after=exceeded.retry_after,
+            )
+        return user_id
 
     def user_of(token: str) -> str:
         user_id = token_subject(token)
@@ -157,14 +278,16 @@ def create_app(
             raise ApiError(401, "TokenInvalid", "The token is not a shop agent token.")
         return user_id
 
-    def conversation_for(conversation_id: str, token: str) -> Conversation:
-        conversation = store.get(conversation_id, user_of(token))
+    def conversation_for(conversation_id: str, user_id: str) -> Conversation:
+        conversation = store.get(conversation_id, user_id)
         if conversation is None:
             raise ApiError(
                 404,
                 "ConversationNotFound",
                 "No such conversation for this user. Start a new one.",
             )
+        if conversation.turns >= settings.max_turns_per_conversation:
+            raise ApiError(409, "ConversationTooLong", CONVERSATION_TOO_LONG)
         return conversation
 
     def respond(result: TurnResult) -> TurnResponse:
@@ -216,21 +339,36 @@ def create_app(
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.post("/conversations", status_code=201, responses={401: {"model": ErrorBody}})
-    async def start_conversation(token: Token) -> ConversationCreated:
-        user_id = user_of(token)
+    limited: dict[int | str, dict[str, Any]] = {
+        429: {"model": ErrorBody},
+        503: {"model": ErrorBody},
+    }
+
+    @app.post(
+        "/conversations",
+        status_code=201,
+        responses={401: {"model": ErrorBody}, **limited},
+    )
+    async def start_conversation(request: Request, token: Token) -> ConversationCreated:
+        user_id = admit(request, token, conversation_limiter)
         async with make_shop(token) as shop:
             await verified(shop)
         return ConversationCreated(conversation_id=store.create(user_id).id)
 
     @app.post(
         "/conversations/{conversation_id}/messages",
-        responses={401: {"model": ErrorBody}, 404: {"model": ErrorBody}},
+        responses={
+            401: {"model": ErrorBody},
+            404: {"model": ErrorBody},
+            409: {"model": ErrorBody},
+            **limited,
+        },
     )
     async def send_message(
-        conversation_id: str, body: MessageRequest, token: Token
+        request: Request, conversation_id: str, body: MessageRequest, token: Token
     ) -> TurnResponse:
-        conversation = conversation_for(conversation_id, token)
+        user_id = admit(request, token, message_limiter)
+        conversation = conversation_for(conversation_id, user_id)
         return await run_turn(
             token, lambda shop: agent.handle_message(conversation, shop, body.message)
         )
@@ -241,12 +379,18 @@ def create_app(
             401: {"model": ErrorBody},
             404: {"model": ErrorBody},
             409: {"model": ErrorBody},
+            **limited,
         },
     )
     async def decide(
-        conversation_id: str, action_id: str, body: DecisionRequest, token: Token
+        request: Request,
+        conversation_id: str,
+        action_id: str,
+        body: DecisionRequest,
+        token: Token,
     ) -> TurnResponse:
-        conversation = conversation_for(conversation_id, token)
+        user_id = admit(request, token, message_limiter)
+        conversation = conversation_for(conversation_id, user_id)
         confirm = body.decision == "confirm"
         return await run_turn(
             token, lambda shop: agent.decide(conversation, shop, action_id, confirm)

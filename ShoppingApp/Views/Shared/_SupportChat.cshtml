@@ -1,0 +1,74 @@
+@* The support chat widget: a button in the corner that opens a chat with the support agent.
+   Rendered only when SupportChat:AgentUrl is set. Signed-in users chat (support-chat.js gets an agent
+   token with the antiforgery token below and calls the agent service with it); visitors are offered
+   the demo account. *@
+@using Microsoft.AspNetCore.Antiforgery
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
+@using ShoppingApp.Data
+@using ShoppingApp.Services
+@inject IOptions<SupportChatOptions> ChatOptions
+@inject IAntiforgery Antiforgery
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var options = ChatOptions.Value;
+}
+@if (options.Enabled)
+{
+    <link rel="stylesheet" href="~/css/support-chat.css" asp-append-version="true" />
+    <script src="~/js/support-chat.js" asp-append-version="true" defer></script>
+    // Signed in by any scheme that authenticates a page: what [Authorize] on the token endpoint checks.
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    <div id="support-chat" class="support-chat" data-signed-in="@(signedIn ? "true" : "false")">
+        @if (signedIn)
+        {
+            @* What support-chat.js needs to chat; visitors' pages have none of it. *@
+            <div id="support-chat-config" hidden
+                 data-agent-url="@options.AgentUrl!.Trim().TrimEnd('/')"
+                 data-token-url="@Url.Content("~/api/agent/token")"
+                 data-antiforgery="@Antiforgery.GetAndStoreTokens(Context).RequestToken"
+                 data-user-key="@UserManager.GetUserId(User)"
+                 data-support-url="@Url.Action("Index", "Support", new { area = "" })"></div>
+        }
+        <button type="button" class="support-chat-launcher btn btn-primary" aria-controls="support-chat-panel" aria-expanded="false">
+            <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+            <span class="visually-hidden">Chat with support</span>
+        </button>
+        <section id="support-chat-panel" class="support-chat-panel card shadow @(signedIn ? "" : "support-chat-panel-visitor")" role="dialog" aria-label="Support chat" hidden>
+            <header class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-robot" aria-hidden="true"></i>
+                <strong class="me-auto">Support assistant</strong>
+                @if (signedIn)
+                {
+                    <button type="button" class="support-chat-new btn btn-sm btn-outline-light" title="Start a new conversation">New chat</button>
+                }
+                <button type="button" class="support-chat-close btn-close btn-close-white" aria-label="Close chat"></button>
+            </header>
+            @if (signedIn)
+            {
+                <div class="support-chat-log card-body" aria-live="polite">
+                    <div class="sc-msg sc-assistant">Hi! I can help with your orders, deliveries, returns and refunds. What can I do for you?</div>
+                </div>
+                <div class="support-chat-pending" hidden></div>
+                <form class="support-chat-form card-footer d-flex gap-2" autocomplete="off">
+                    <label for="support-chat-input" class="visually-hidden">Message</label>
+                    <textarea id="support-chat-input" class="form-control form-control-sm" rows="1" maxlength="2000"
+                              placeholder="Ask about an order…" required></textarea>
+                    <button type="submit" class="btn btn-primary btn-sm">Send</button>
+                </form>
+                <div class="support-chat-note">An AI assistant: it asks before changing anything, and can hand you to a person.</div>
+            }
+            else
+            {
+                <div class="card-body">
+                    <p>Our assistant can look up your orders, track deliveries, and start returns and refunds.</p>
+                    <p>
+                        <a asp-area="Identity" asp-page="/Account/Login">Sign in</a> to chat, or try it with a demo
+                        account full of sample orders:
+                    </p>
+                    <partial name="_TryDemo" />
+                </div>
+            }
+        </section>
+    </div>
+}
