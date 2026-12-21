@@ -382,3 +382,8 @@ CLAUDE.local.md
 *.egg-info/
 agent/.llm-cache/
 agent/traces/
+
+# Secrets: the agent reads agent/.env (e.g. SUPPORT_AGENT_ANTHROPIC_API_KEY); never commit one
+.env
+.env.*
+!.env.example
