@@ -5,6 +5,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 
 import pytest
+
 from support_agent.config import Settings
 from support_agent.limits import (
     BudgetingSink,

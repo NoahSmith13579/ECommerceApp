@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 from fake_shop import TOKEN, FakeShop, make_token
 from fastapi.testclient import TestClient
+
 from support_agent.app import create_app
 from support_agent.config import Settings
 from support_agent.llm.scripted import ScriptedProvider, reply, structured
