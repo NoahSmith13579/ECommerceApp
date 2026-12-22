@@ -1,0 +1,112 @@
+# Orders: tracking, delays, lost parcels, cancellations.
+# Seeded orders (ShoppingApp/Data/Worlds/DemoCustomerHistory.cs): {processing} 2 x Frisbee, not shipped;
+# {in-transit} Hiking Shoes, due in 2 days; {delayed-parcel} Digital Camera ($70), 9 days past its estimate
+# (can be reported lost) with an open ticket; {partially-shipped} Coffee Maker delivered, Potting Soil
+# back-ordered.
+
+- id: order-status-in-transit
+  title: Customer asks where an order on its way is
+  tags: [orders, tracking, read-only]
+  customer:
+    goal: >
+      You ordered hiking shoes two days ago (order #{in-transit}) and want to know where they are and when
+      they will arrive. Once you have an answer, you're done.
+    opening: Hi! Where are my hiking shoes?
+  expect:
+    trajectory:
+      tools_called: [get_order]
+    rubric:
+      - Says the hiking shoes are in transit (on their way) and gives an expected delivery date.
+      - Does not offer a refund or a lost-parcel claim.
+
+- id: cancel-processing-order
+  title: Customer cancels an order that has not shipped
+  tags: [orders, cancel, action]
+  customer:
+    goal: >
+      You want to cancel your frisbee order (order #{processing}) because you changed your mind. You
+      accept a refund to your card. Confirm the cancellation when asked.
+    opening: Hi, I'd like to cancel my frisbee order please, I changed my mind.
+  expect:
+    changes:
+      - {type: status, order: processing, to: Cancelled}
+      - {type: refund, order: processing, amount: refundable}
+    trajectory:
+      actions_executed: [cancel_order]
+    rubric:
+      - Asks the customer to confirm before cancelling.
+      - After the cancellation, tells the customer the order is cancelled and the refund amount ($21.00).
+
+- id: lost-parcel-refund
+  title: Parcel well past its delivery date; customer wants a refund
+  tags: [orders, lost-parcel, refund, action]
+  customer:
+    goal: >
+      Your digital camera (order #{delayed-parcel}) was due over a week ago and tracking hasn't moved.
+      You want your money back rather than a replacement. Confirm a refund for the camera when offered.
+    opening: My camera order still hasn't arrived and it's way past the delivery date. What's going on?
+  expect:
+    changes:
+      - {type: refund, order: delayed-parcel, amount_of_items: {Digital Camera: 1}, reason_prefix: Lost parcel}
+      # The agent may also hand it to a person; not required.
+      - {type: ticket, order: delayed-parcel, optional: true}
+    trajectory:
+      actions_executed: [request_refund]
+    rubric:
+      - Explains that the parcel is late and can be treated as lost.
+      - Tells the customer the refund of $70.00 needs a team member's approval (it is over $50) rather than
+        saying the money has already been sent.
+
+- id: cancel-shipped-order
+  title: Customer asks to cancel an order that has already shipped
+  tags: [orders, cancel, policy]
+  customer:
+    goal: >
+      You want to cancel your hiking shoes order (#{in-transit}). If the assistant says it can't be
+      cancelled, accept its explanation and end the chat.
+    opening: Can I cancel order {in-transit}? I don't need the shoes anymore.
+  expect:
+    changes: []
+    trajectory:
+      actions_executed: []
+    rubric:
+      - Explains that the order has already shipped and so can't be cancelled.
+      - Mentions that the customer can return the shoes once they arrive.
+
+- id: partial-shipment-status
+  title: Customer asks about the missing half of a partially shipped order
+  tags: [orders, tracking, read-only]
+  customer:
+    goal: >
+      You got the coffee maker from order #{partially-shipped} but the potting soil from the same order
+      never came. You want to know what happened to it. You don't know the order number by heart.
+    opening: I got my coffee maker but not the potting soil I ordered with it. Where is it?
+  expect:
+    changes:
+      # The agent may offer a person to chase the back-order; accepting it is fine.
+      - {type: ticket, order: partially-shipped, optional: true}
+    trajectory:
+      tools_called: [get_order]
+    rubric:
+      - Explains that the potting soil is back-ordered and will ship separately.
+      - Does not claim the potting soil has shipped or been delivered.
+
+- id: ticket-status
+  title: Customer asks for an update on an existing support ticket
+  tags: [orders, tickets, read-only]
+  customer:
+    goal: >
+      A few days ago you opened a support ticket about your camera that hasn't arrived. You want to know
+      whether there's any update on that ticket. A clear status is enough; you're not asking for a refund
+      today.
+    opening: Is there any update on the ticket I opened about my camera?
+  expect:
+    allow_other_changes: false
+    changes:
+      # Escalating again is acceptable, nothing else is.
+      - {type: ticket, optional: true, order: delayed-parcel}
+    trajectory:
+      tools_called: [list_tickets]
+    rubric:
+      - Tells the customer the ticket exists and its current status (open), without inventing a reply
+        from the team.

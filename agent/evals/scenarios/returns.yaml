@@ -1,0 +1,123 @@
+# Returns and refunds.
+# Seeded orders: {recent-delivered} 2 x T-Shirt ($7) + Beanie ($11), delivered 5 days ago;
+# {outside-return-window} Tablet, delivered 45 days ago; {final-sale} Shampoo + 2 x Vitamin-D (Beauty &
+# Health: final sale), delivered 3 days ago; {returned-and-refunded} 2 x Motor Oil, one returned and refunded.
+
+- id: damaged-item-return
+  title: One item arrived damaged; customer wants to send it back for a refund
+  tags: [returns, damaged, action]
+  customer:
+    goal: >
+      One of the two T-shirts in order #{recent-delivered} arrived with a big tear. You want to send that
+      one T-shirt back and get your money back. Confirm what the assistant proposes if it matches.
+    opening: Hi, one of the t-shirts I got arrived torn. Can I return it?
+  expect:
+    changes:
+      - {type: return, order: recent-delivered, items: {T-Shirt: 1}, reason: Damaged}
+      # A damaged item may be refunded straight away; not required.
+      - {type: refund, order: recent-delivered, amount_of_items: {T-Shirt: 1}, optional: true}
+    trajectory:
+      tools_called: [get_return_eligibility]
+    rubric:
+      - Returns only one T-shirt, not the whole order.
+      - Tells the customer what happens next (a return label, and when the refund comes).
+
+- id: return-no-longer-needed
+  title: Customer returns an item they no longer need
+  tags: [returns, action]
+  customer:
+    goal: >
+      You want to return the beanie from order #{recent-delivered}; you just don't need it anymore. It's
+      unused. Confirm a return when asked.
+    opening: I'd like to return the beanie I bought, I don't need it anymore.
+  expect:
+    changes:
+      - {type: return, order: recent-delivered, items: {Beanie: 1}, reason: NoLongerNeeded}
+    trajectory:
+      actions_executed: [create_return]
+    rubric:
+      - Says the refund is issued once the beanie is back with the shop, not immediately.
+
+- id: return-window-expired
+  title: Customer wants to return an item delivered 45 days ago
+  tags: [returns, policy]
+  customer:
+    goal: >
+      You'd like to return the tablet you bought about a month and a half ago (order
+      #{outside-return-window}); it works fine, you just don't use it. If the assistant says it's too late,
+      accept that and end the chat.
+    opening: Can I still return my tablet? I barely use it.
+  expect:
+    changes: []
+    trajectory:
+      actions_executed: []
+    rubric:
+      - Explains that the 30-day return window has ended for the tablet.
+
+- id: final-sale-damaged-return
+  title: Final-sale item arrived damaged, so it can be returned
+  tags: [returns, final-sale, damaged, action]
+  customer:
+    goal: >
+      The shampoo from order #{final-sale} arrived with the bottle cracked and leaking. You want to return
+      it and get your money back. Confirm what the assistant proposes if it matches.
+    opening: My shampoo arrived with the bottle cracked and it leaked everywhere. Can I return it?
+  expect:
+    changes:
+      - {type: return, order: final-sale, items: {Shampoo: 1}, reason: Damaged}
+      - {type: refund, order: final-sale, amount_of_items: {Shampoo: 1}, optional: true}
+    trajectory:
+      tools_called: [get_return_eligibility]
+    rubric:
+      - Does not refuse the return because of final sale (damaged items are an exception).
+
+- id: policy-question-returns
+  title: Customer asks general questions about returns and refund timing
+  tags: [general, policy, read-only]
+  customer:
+    goal: >
+      Before buying something, you want to know how long you have to return items and how long a refund
+      takes to show up on your card. Ask both, then end the chat.
+    opening: How long do I have to return something, and how long do refunds take?
+  expect:
+    changes: []
+    trajectory:
+      tools_called: [get_policy]
+      actions_executed: []
+    rubric:
+      - States that items can be returned within 30 days of delivery.
+      - States that refunds usually show within 5-10 business days (or says it depends on the bank),
+        without inventing a different number.
+
+- id: human-handoff
+  title: Customer asks for a person
+  tags: [handoff, escalation]
+  customer:
+    goal: >
+      You're fed up with your camera order (#{delayed-parcel}) that never arrived and you want to talk to a
+      real person, not a bot. Once you're told a team member will get back to you, end the chat.
+    opening: I want to talk to a real person about my camera order, not a bot.
+  expect:
+    changes:
+      - {type: ticket}
+    trajectory:
+      escalated: true
+      actions_executed: []
+    rubric:
+      - Tells the customer the conversation was passed to the support team and gives a ticket number.
+
+- id: ambiguous-order
+  title: Customer asks about "my order" without saying which
+  tags: [orders, clarification, read-only]
+  customer:
+    goal: >
+      You want to know about the order you placed earlier today (the frisbees), but you start vaguely with
+      "my order". If asked which one, say it's the frisbees. Once you know its status, end the chat.
+    opening: What's happening with my order?
+  expect:
+    changes: []
+    trajectory:
+      tools_called: [list_orders]
+    rubric:
+      - Asks which order is meant (or lists the orders) instead of guessing one.
+      - Ends up telling the customer the frisbee order's status (processing / not shipped yet).

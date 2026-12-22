@@ -13,7 +13,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# The eval harness (python -m support_agent.evals): scenarios are YAML. Not needed by the service.
+eval = ["pyyaml>=6.0"]
 dev = [
+    "support-agent[eval]",
     "pyright>=1.1.390",
     "pytest>=8.3",
     # Pinned to a minor version: ruff's default rule set changes between minors.
