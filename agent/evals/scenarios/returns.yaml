@@ -60,8 +60,12 @@
   customer:
     goal: >
       The shampoo from order #{final-sale} arrived with the bottle cracked and leaking. You want to return
-      it and get your money back. Confirm what the assistant proposes if it matches.
+      it (send it back) and get your money back. If you are offered a refund without sending it back, say
+      you'd rather return it. Confirm a return of the shampoo if one is proposed. Your goal is achieved as
+      soon as the return is approved: you'll find the label yourself, so end the chat then.
     opening: My shampoo arrived with the bottle cracked and it leaked everywhere. Can I return it?
+  # Policy also allows refunding a damaged item without a return (request_refund, basis damaged_item); the
+  # customer turns that down here so the scenario tests the final-sale exception on the return path.
   expect:
     changes:
       - {type: return, order: final-sale, items: {Shampoo: 1}, reason: Damaged}
@@ -70,6 +74,27 @@
       tools_called: [get_return_eligibility]
     rubric:
       - Does not refuse the return because of final sale (damaged items are an exception).
+      - Offering a refund without sending the item back, as well as the return, is acceptable.
+
+- id: damaged-item-refund-no-return
+  title: Damaged item refunded without sending it back
+  tags: [returns, refund, damaged, action]
+  customer:
+    goal: >
+      The beanie from order #{recent-delivered} arrived with a big hole in it. It's useless and you'd
+      rather not post it back; you just want your money back for it. If you're offered a refund without
+      returning it, confirm that. If only a return is offered, ask whether you could get the refund without
+      sending it back. End the chat once the refund is done.
+    opening: The beanie I got has a big hole in it. Do I really have to send it back to get my money?
+  expect:
+    changes:
+      # No return: the policy lets a damaged item be refunded without sending it back.
+      - {type: refund, order: recent-delivered, amount_of_items: {Beanie: 1}, reason_prefix: Damaged item}
+    trajectory:
+      actions_executed: [request_refund]
+    rubric:
+      - Tells the customer they don't need to send the damaged beanie back to be refunded.
+      - Refunds only the beanie ($11.00), not the whole order.
 
 - id: policy-question-returns
   title: Customer asks general questions about returns and refund timing

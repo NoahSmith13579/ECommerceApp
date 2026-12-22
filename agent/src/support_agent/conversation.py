@@ -36,6 +36,9 @@ class PendingAction:
 class HistoryEntry:
     role: Literal["user", "assistant"]
     text: str
+    # For an assistant reply: the tool calls made in its turn, compactly ("get_order {"order_id":3}").
+    # Their results are not kept, but a later turn (maybe another specialist) must know they happened.
+    lookups: tuple[str, ...] = ()
 
 
 @dataclass

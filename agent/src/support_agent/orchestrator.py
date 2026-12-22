@@ -20,7 +20,7 @@ from datetime import UTC, datetime
 from typing import Any, Literal
 
 from . import guard
-from .actions import parse_args, perform_action, prepare_action
+from .actions import ACTION_KINDS, parse_args, perform_action, prepare_action
 from .config import AgentConfig
 from .conversation import Conversation, HistoryEntry, PendingAction
 from .llm import (
@@ -214,7 +214,9 @@ class SupportAgent:
             outcome = "escalated"
 
         conversation.history.append(HistoryEntry("user", text))
-        conversation.history.append(HistoryEntry("assistant", reply))
+        conversation.history.append(
+            HistoryEntry("assistant", reply, lookups=self._lookups(tracer))
+        )
         conversation.last_route = route
         conversation.updated_at = self._clock()
         trace = self._write(tracer, route, reply, outcome)
@@ -280,14 +282,24 @@ class SupportAgent:
         runner: ToolRunner,
         tracer: Tracer,
     ) -> tuple[str, StopKind]:
+        history = self._history_window(conversation)
         context = [f"Today's date (UTC): {self._clock():%Y-%m-%d}."]
+        context += self._earlier_lookups(history)
         context += notes
         system = (
             specialist.system_prompt
             + "\nAbout this turn:\n"
             + "\n".join(f"- {n}" for n in context)
         )
-        messages: list[Message] = [*self._history(conversation), UserMessage(text=text)]
+        messages: list[Message] = [
+            *(
+                UserMessage(text=e.text)
+                if e.role == "user"
+                else AssistantMessage(text=e.text)
+                for e in history
+            ),
+            UserMessage(text=text),
+        ]
 
         for _ in range(self._config.max_steps_per_turn):
             request = LLMRequest(
@@ -395,17 +407,55 @@ class SupportAgent:
             )
         return response
 
-    def _history(self, conversation: Conversation) -> list[Message]:
+    def _history_window(self, conversation: Conversation) -> list[HistoryEntry]:
         entries = conversation.history[-self._config.history_messages :]
         while entries and entries[0].role != "user":
             entries = entries[
                 1:
             ]  # the conversation sent to the model starts with the customer
+        return entries
+
+    @staticmethod
+    def _lookups(tracer: Tracer) -> tuple[str, ...]:
+        """The tool calls of this turn, compactly, for the history entry of its reply.
+
+        Action proposals are left out: listed as "based on" they read as if they ran, and whether an
+        action was carried out is told to the model separately (the notes of the turn that settles it).
+        """
+        lookups: list[str] = []
+        for span in tracer.trace.spans:
+            if span.kind != "tool" or span.name in ACTION_KINDS:
+                continue
+            args = compact_json(span.input) if span.input else ""
+            failed = f" (failed: {span.error})" if span.error else ""
+            lookups.append(f"{span.name} {args}".rstrip() + failed)
+        return tuple(lookups)
+
+    @staticmethod
+    def _earlier_lookups(history: list[HistoryEntry]) -> list[str]:
+        """Tells the model which tool calls lay behind the earlier replies it sees.
+
+        History carries text only, so without this a specialist (often a different one than before)
+        reads a reply quoting a ticket or a tracking event, finds no tool result for it and wrongly
+        "corrects" a statement that was true.
+        """
+        lines = []
+        for entry in history:
+            if entry.role == "assistant" and entry.lookups:
+                start = entry.text if len(entry.text) <= 60 else entry.text[:57] + "..."
+                lines.append(
+                    f'  - before the reply "{start}": {"; ".join(entry.lookups)}'
+                )
+        if not lines:
+            return []
         return [
-            UserMessage(text=e.text)
-            if e.role == "user"
-            else AssistantMessage(text=e.text)
-            for e in entries
+            "Earlier replies in this conversation were based on these tool calls (made by you or "
+            "another assistant; their results are not shown again):\n"
+            + "\n".join(lines)
+            + "\n  These lookups really happened: never say that you or the assistant before you had "
+            "not looked something up. If you need details that are not in the conversation, or doubt "
+            "an earlier reply, call the tool again; correct an earlier reply only when a fresh result "
+            "contradicts it."
         ]
 
     def _trace_config(self) -> dict[str, Any]:

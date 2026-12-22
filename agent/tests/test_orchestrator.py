@@ -435,6 +435,60 @@ async def test_earlier_messages_are_sent_as_history():
     assert h.conversation.last_route == "orders"
 
 
+async def test_a_new_specialist_is_told_which_lookups_earlier_replies_were_based_on():
+    # History is text only: without a note the next specialist sees a reply quoting a ticket but no
+    # tool result behind it, and "corrects" a true statement.
+    h = Harness()
+    await h.say(
+        "Did you get my ticket about the late parcel?",
+        route("general"),
+        call("list_tickets"),
+        call("get_order", order_id=999),
+        reply("Yes, ticket #5 about order #2 is open."),
+    )
+    await h.say("Thanks", route("general"), reply("You're welcome!"))
+    await h.say("Can you chase it?", route("handoff"), reply("I'll pass it on."))
+
+    entry = h.conversation.history[1]
+    assert entry.lookups == (
+        "list_tickets",
+        'get_order {"order_id":999} (failed: OrderNotFound)',
+    )
+    assert h.conversation.history[3].lookups == ()
+    request = h.llm.requests[-1]
+    assert request.purpose == "specialist:handoff"
+    assert (
+        '- before the reply "Yes, ticket #5 about order #2 is open.": list_tickets; '
+        'get_order {"order_id":999} (failed: OrderNotFound)'
+    ) in request.system
+    # replies without lookups are not listed
+    assert "You're welcome" not in request.system
+    assert (
+        "never say that you or the assistant before you had not looked"
+        in request.system
+    )
+
+
+async def test_without_earlier_lookups_there_is_no_note():
+    h = Harness()
+    await h.say("Hi", route("general"), reply("Hello!"))
+    await h.say("Bye", route("general"), reply("Bye!"))
+    assert "were based on these tool calls" not in h.llm.requests[-1].system
+
+
+async def test_action_proposals_are_not_listed_as_earlier_lookups():
+    # Listed as "based on", a proposal would read as if it had been carried out.
+    h = Harness()
+    await h.say(
+        "Please cancel order 1",
+        route("orders"),
+        call("get_order", order_id=1),
+        call("cancel_order", order_id=1, note="Changed my mind"),
+        reply("I can cancel order #1. Shall I go ahead?"),
+    )
+    assert h.conversation.history[1].lookups == ('get_order {"order_id":1}',)
+
+
 async def test_an_unusable_router_answer_keeps_the_current_topic():
     h = Harness()
     await h.say("Hi", route("returns"), reply("Hello!"))
