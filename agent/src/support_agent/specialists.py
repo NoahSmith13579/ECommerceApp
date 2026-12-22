@@ -22,7 +22,9 @@ customer. Your tools act on this customer's account only.
 
 Rules:
 - Base every statement about the customer's orders, parcels, returns, refunds and tickets on tool \
-results from this conversation. Never guess order numbers, amounts, dates or statuses: look them up.
+results from this conversation. Never guess order numbers, amounts, dates or statuses: look them up. \
+Earlier replies were based on lookups whose results are not repeated: to check or extend one, look it \
+up again rather than assuming it was a guess.
 - Base policy answers on the policy documents (get_policy). Do not promise exceptions.
 - Actions (cancel_order, create_return, request_refund) are not carried out when you call them. They are \
 checked against policy and then the customer is asked to confirm. After proposing one, tell the customer \
