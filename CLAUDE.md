@@ -37,6 +37,13 @@ evaluation harness that measures it. The roadmap is at the bottom.
     store, pending action, one ticket per conversation), `tracing.py` (`TurnTrace` spans + cost → JSONL),
     `limits.py` (sliding-window rate limits per IP/user, daily USD `BudgetLedger` charged from each trace by
     `BudgetingSink`, optionally saved to a file; `LoggingTraceSink`: one log line per turn)
+  - `evals/` (package `support_agent.evals`) – eval harness: `scenario.py` (YAML model; `{situation}` /
+    `{other:situation}` placeholders), `world.py` (fresh customer per trial via `/api/eval/reset`, snapshots, state
+    diff), `customer.py` (scripted or simulated customer; presses Confirm/Decline like the widget), `graders.py`
+    (state + trajectory, incl. the confirmation invariant), `judge.py` (LLM judge on a transcript annotated with
+    lookups/actions), `runner.py` (trials, concurrency, `--max-cost` cap), `metrics.py` (pass@1, pass^k, pass@k,
+    cost, latency), `report.py`; scenarios in `agent/evals/scenarios/*.yaml`, runs in `agent/evals/results/`
+    (ignored). Guide: `docs/evals.md`
   - `Dockerfile` – the service image (non-root, one worker: limits and conversations are per process)
   - Tests in `agent/tests` use `httpx.MockTransport` (`fake_shop.py`) and `ScriptedProvider`, never a live shop
     or model; `scripts/smoke_live.py` drives a running shop, `scripts/chat_live.py` chats with it via a real model.
@@ -67,7 +74,13 @@ py -3.12 -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"   # on
 .venv/Scripts/ruff check . && .venv/Scripts/ruff format .
 cd .. && agent/.venv/Scripts/pyright                                       # config: /pyrightconfig.json
 .venv/Scripts/python -m uvicorn support_agent.app:app --reload --port 8000
+.venv/Scripts/python -m support_agent.evals list                    # eval scenarios
+.venv/Scripts/python -m support_agent.evals run [-k 3] [--tags adversarial] [--set orchestration=single]
 ```
+
+Eval runs need the shop started with `Eval__Enabled=true Eval__ApiKey=local-eval --urls http://localhost:5099`
+(the CLI's defaults) and model credentials; a full k=1 run on Haiku costs about $0.06. New scenarios name only
+seeded situations (a test checks); unlisted state changes fail a trial, so list allowed ones as `optional`.
 
 Chat widget locally: run the shop with `SupportChat__AgentUrl=http://localhost:8000` and the agent with
 `SUPPORT_AGENT_ALLOWED_ORIGINS='["http://localhost:5243"]'` and `SUPPORT_AGENT_SHOP_BASE_URL=http://localhost:5243`.
@@ -178,5 +191,5 @@ Hosting: the .NET app runs on a **Windows** App Service plan. The Python agent s
 4. Chat widget + Azure deployment of the agent service with rate limits and budget caps.
    *(`phase-4-chat-widget`)*
 5. Eval harness – YAML scenarios, simulated customer, state/trajectory/LLM-judge graders,
-   adversarial set, pass^k, cost/latency.
+   adversarial set, pass^k, cost/latency. *(`phase-5-eval-harness`)*
 6. Comparisons (single vs multi-agent, guard on/off, models) + replayed smoke suite as a PR gate.
