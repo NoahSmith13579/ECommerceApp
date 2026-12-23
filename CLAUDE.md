@@ -27,7 +27,7 @@ evaluation harness that measures it. The roadmap is at the bottom.
 - `agent/` – Python 3.12 support-agent service (`src/support_agent/`): `shop_client.py` (async client for
   `/api/agent/*`: retries 429/5xx/network with backoff + full jitter + Retry-After, same `Idempotency-Key` on
   every attempt; typed `ShopApiError`/`ShopAuthError`/`ShopUnavailableError`), `config.py` (env `SUPPORT_AGENT_*`;
-  `AgentConfig` = what evals vary: orchestration multi/single, guard on/off, models, effort, limits), `app.py` (FastAPI:
+  `AgentConfig` = what evals vary: orchestration single (default)/multi, guard on/off, models, effort, limits), `app.py` (FastAPI:
   `/conversations`, `/messages`, `/actions/{id}` confirm/decline; the browser's shop token per request, never stored)
   - `llm/` – provider-neutral `messages.py`, `LLMProvider` protocol, `AnthropicProvider` (official SDK),
     `ScriptedProvider` (tests/offline), `CachingProvider` record/replay (`off`/`record`/`replay`), `pricing.py`

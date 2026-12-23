@@ -16,6 +16,7 @@ AUTH = {"Authorization": f"Bearer {TOKEN}"}
 
 class Api:
     def __init__(self, **settings):
+        settings = {"orchestration": "multi", **settings}
         self.llm = ScriptedProvider()
         self.shop = FakeShop()
         self.sink = MemoryTraceSink()

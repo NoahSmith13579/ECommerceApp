@@ -47,7 +47,10 @@ FAKE_ORDERS = {
     "outside-return-window": 6,
 }
 CONFIG = AgentConfig(
-    router_model="claude-haiku-5-5", specialist_model="claude-haiku-5-5"
+    # The scripted conversations include the router's replies.
+    orchestration="multi",
+    router_model="claude-haiku-5-5",
+    specialist_model="claude-haiku-5-5",
 )
 
 

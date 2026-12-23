@@ -26,7 +26,10 @@ def route(name: str, confirmation: str = "none"):
 
 
 class Harness:
+    """Multi-agent unless a test asks for orchestration="single" (the default agent)."""
+
     def __init__(self, **config: Any):
+        config = {"orchestration": "multi", **config}
         self.llm = ScriptedProvider()
         self.shop = FakeShop()
         self.sink = MemoryTraceSink()
@@ -415,6 +418,40 @@ async def test_single_mode_uses_one_generalist_and_no_router():
         "request_refund",
         "escalate_to_human",
     }
+
+
+def test_the_default_agent_is_one_generalist_at_low_effort_with_the_guard():
+    config = AgentConfig()
+    assert (config.orchestration, config.specialist_effort) == ("single", "low")
+    assert config.guard_enabled
+
+
+async def test_single_mode_acts_only_after_the_customer_confirms():
+    h = Harness(orchestration="single")
+    proposed = await h.say(
+        "Cancel order 1", call("cancel_order", order_id=1), reply("Confirm?")
+    )
+    assert proposed.outcome == "awaiting_confirmation"
+    assert h.shop.posts() == []
+
+    # Not a plain "yes": the router reads the answer, but the generalist keeps the conversation.
+    done = await h.say(
+        "alright, cancel it then", route("orders", "confirm"), reply("Cancelled.")
+    )
+    assert done.outcome == "action_completed"
+    assert done.route == "generalist"
+    assert h.llm.requests[-1].purpose == "specialist:generalist"
+    assert len(h.shop.posts("cancel")) == 1
+
+
+async def test_single_mode_has_the_policy_guard():
+    h = Harness(orchestration="single")
+    result = await h.say(
+        "Cancel order 2", call("cancel_order", order_id=2), reply("It has shipped.")
+    )
+    assert result.trace.totals.guard_blocks == 1
+    assert result.pending_action is None
+    assert h.shop.posts() == []
 
 
 async def test_specialists_only_get_their_own_tools():

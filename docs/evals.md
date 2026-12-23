@@ -236,7 +236,7 @@ measure.
 
 ## Comparisons (2026-12-23)
 
-25 scenarios; customer and judge on `claude-haiku-5-5`. `multi` is the default agent (router plus
+25 scenarios; customer and judge on `claude-haiku-5-5`. `multi` was the default agent then (router plus
 specialists, guard on, Haiku 5.5 at medium effort); each other variant changes one thing.
 
 | variant | trials | pass@1 | pass^k | difference to multi (95% interval) | cost per conversation | turn latency p50 / p95 |
@@ -284,6 +284,16 @@ scenarios, k = 3, Haiku 5.5:
 
 The evals run conversations close together, which keeps the cache warm. With sparse traffic (the cache lasts about
 5 minutes) first turns and changes of specialist write the prompt again, so expect a smaller saving.
+
+### The default since 2026-12-23: one generalist at low effort
+
+`single-low` became the default agent: the cheapest and fastest variant above, with no measurable loss in pass
+rate. The policy guard and the customer's confirmation work the same in both setups. The router now runs only to
+read a free-text answer to a proposed action. The multi-agent setup is still there:
+
+- `SUPPORT_AGENT_ORCHESTRATION=multi` and `SUPPORT_AGENT_SPECIALIST_EFFORT=medium` bring back the earlier default.
+- In `comparisons.yaml` the baseline is now `single-low`; `multi`, `single` and `low-effort` still mean what they
+  do in the tables above. `no-guard` and `sonnet` are now the new default with one change.
 
 ### What the guard is for
 
