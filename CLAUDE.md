@@ -109,6 +109,9 @@ re-checked on fresh data, idempotency key fixed at proposal time). A proposal li
 rules get a test in `agent/tests/test_guard.py`; policy numbers stay out of the agent (it reads shop data and
 `Policies/*.md` instead).
 
+Prompt caching: text that varies by turn goes in `LLMRequest.turn_context`, never in `system`. The Anthropic provider
+puts a cache breakpoint between them; anything variable before it makes every turn pay for the whole prompt again.
+
 Serving limits (agent `app.py` `admit`): every POST passes the per-IP limit, then the token's user limit, then the
 budget caps (429 `RateLimited`/`UserBudgetExhausted`, 503 `BudgetExhausted`, all with `Retry-After`), and a
 conversation ends at `max_turns_per_conversation` (409 `ConversationTooLong`). Error `message`s are shown to

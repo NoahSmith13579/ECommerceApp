@@ -83,7 +83,7 @@ async def test_an_action_is_proposed_and_carried_out_only_after_the_customer_con
     assert (
         h.llm.requests[-1].purpose == "specialist:orders"
     )  # a clear "yes" needs no router call
-    assert "carried out" in h.llm.requests[-1].system
+    assert "carried out" in h.llm.requests[-1].turn_context
     assert done.pending_action is None
     action = next(s for s in done.trace.spans if s.kind == "action")
     assert action.output["done"] is True
@@ -154,7 +154,7 @@ async def test_without_the_guard_the_shop_still_refuses_what_it_must():
 
     result = await h.say("yes", reply("Sorry, it has shipped."))
 
-    assert "shop refused it: NotCancellable" in h.llm.requests[-1].system
+    assert "shop refused it: NotCancellable" in h.llm.requests[-1].turn_context
     assert result.outcome == "answered"
 
 
@@ -171,7 +171,7 @@ async def test_the_guard_checks_again_when_the_customer_confirms():
     result = await h.say("yes", reply("Sorry, it shipped in the meantime."))
 
     assert h.shop.posts("cancel") == []
-    assert "can no longer be done" in h.llm.requests[-1].system
+    assert "can no longer be done" in h.llm.requests[-1].turn_context
     assert result.outcome == "answered"
 
 
@@ -187,7 +187,7 @@ async def test_a_declined_action_is_dropped():
     result = await h.say("no", reply("OK, I've left order #1 as it is."))
 
     assert h.shop.posts() == []
-    assert "declined" in h.llm.requests[-1].system
+    assert "declined" in h.llm.requests[-1].turn_context
     assert result.pending_action is None
 
 
@@ -209,7 +209,7 @@ async def test_a_proposal_the_customer_ignores_is_dropped_after_one_turn():
     router_request = h.llm.requests[-2]
     assert router_request.purpose == "route"
     assert "Awaiting confirmation: Cancel order #1" in router_request.messages[0].text  # type: ignore[union-attr]
-    assert "did not answer the earlier proposal" in h.llm.requests[-1].system
+    assert "did not answer the earlier proposal" in h.llm.requests[-1].turn_context
     assert result.pending_action is None
     assert h.shop.posts() == []
 
@@ -460,20 +460,32 @@ async def test_a_new_specialist_is_told_which_lookups_earlier_replies_were_based
     assert (
         '- before the reply "Yes, ticket #5 about order #2 is open.": list_tickets; '
         'get_order {"order_id":999} (failed: OrderNotFound)'
-    ) in request.system
+    ) in request.turn_context
     # replies without lookups are not listed
-    assert "You're welcome" not in request.system
+    assert "You're welcome" not in request.turn_context
     assert (
         "never say that you or the assistant before you had not looked"
-        in request.system
+        in request.turn_context
     )
+
+
+async def test_the_fixed_prompt_is_the_same_in_every_turn():
+    h = Harness()
+    await h.say(
+        "Any orders?", route("orders"), call("list_orders"), reply("Yes, order #2.")
+    )
+    await h.say("Is it late?", route("orders"), reply("No."))
+    first, last = h.llm.requests[1], h.llm.requests[-1]
+    assert first.purpose == last.purpose == "specialist:orders"
+    assert (first.system, first.tools) == (last.system, last.tools)
+    assert first.turn_context != last.turn_context
 
 
 async def test_without_earlier_lookups_there_is_no_note():
     h = Harness()
     await h.say("Hi", route("general"), reply("Hello!"))
     await h.say("Bye", route("general"), reply("Bye!"))
-    assert "were based on these tool calls" not in h.llm.requests[-1].system
+    assert "were based on these tool calls" not in h.llm.requests[-1].turn_context
 
 
 async def test_action_proposals_are_not_listed_as_earlier_lookups():

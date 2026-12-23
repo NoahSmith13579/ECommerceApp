@@ -62,7 +62,10 @@ Effort = Literal["low", "medium", "high"]
 
 class LLMRequest(BaseModel):
     model: str
+    # Fixed instructions: the same text in every call of one kind, so providers can cache them (with tools).
     system: str
+    # Instructions for this turn only, read after system. Kept apart so that they don't undo its caching.
+    turn_context: str = ""
     messages: list[Message]
     tools: list[ToolSpec] = []
     # When set, the reply is JSON matching this schema (structured output) instead of free text.

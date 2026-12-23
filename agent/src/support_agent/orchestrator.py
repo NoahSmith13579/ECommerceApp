@@ -286,11 +286,8 @@ class SupportAgent:
         context = [f"Today's date (UTC): {self._clock():%Y-%m-%d}."]
         context += self._earlier_lookups(history)
         context += notes
-        system = (
-            specialist.system_prompt
-            + "\nAbout this turn:\n"
-            + "\n".join(f"- {n}" for n in context)
-        )
+        # Apart from the fixed prompt, so that a new turn still finds that prompt in the provider's cache.
+        turn_context = "About this turn:\n" + "\n".join(f"- {n}" for n in context)
         messages: list[Message] = [
             *(
                 UserMessage(text=e.text)
@@ -304,7 +301,8 @@ class SupportAgent:
         for _ in range(self._config.max_steps_per_turn):
             request = LLMRequest(
                 model=self._config.specialist_model,
-                system=system,
+                system=specialist.system_prompt,
+                turn_context=turn_context,
                 messages=messages,
                 tools=specialist.tools,
                 max_tokens=self._config.specialist_max_tokens,

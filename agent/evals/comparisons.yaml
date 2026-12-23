@@ -8,4 +8,5 @@ variants:
   single: {orchestration: single}
   no-guard: {guard_enabled: false}
   low-effort: {specialist_effort: low}
+  single-low: {orchestration: single, specialist_effort: low}
   sonnet: {specialist_model: claude-sonnet-5-6}

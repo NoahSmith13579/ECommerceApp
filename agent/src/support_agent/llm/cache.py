@@ -22,6 +22,7 @@ import tempfile
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 from .messages import LLMRequest, LLMResponse
 from .provider import LLMError, LLMProvider
@@ -44,10 +45,18 @@ class CacheMissError(LLMError):
         self.purpose = purpose
 
 
+def request_payload(request: LLMRequest) -> dict[str, Any]:
+    """What the model sees, as JSON. An empty turn_context is left out: it changes nothing."""
+    data = request.model_dump(mode="json", exclude={"purpose"})
+    if not request.turn_context:
+        del data["turn_context"]
+    return data
+
+
 def cache_key(provider: str, request: LLMRequest) -> str:
     payload = {
         "provider": provider,
-        "request": request.model_dump(mode="json", exclude={"purpose"}),
+        "request": request_payload(request),
     }
     canonical = json.dumps(
         payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False

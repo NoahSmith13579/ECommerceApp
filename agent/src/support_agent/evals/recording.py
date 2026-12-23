@@ -15,7 +15,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from ..llm import CacheMissError, LLMProvider, LLMRequest, LLMResponse
-from ..llm.cache import cache_key
+from ..llm.cache import cache_key, request_payload
 
 
 class RecordingMissError(CacheMissError):
@@ -59,7 +59,8 @@ def _short(value: Any) -> str:
 
 
 def _entry(key: str, request: LLMRequest, response: LLMResponse) -> Entry:
-    data = request.model_dump(mode="json", exclude={"purpose", "messages"})
+    data = request_payload(request)
+    del data["messages"]
     return Entry(
         key=key,
         purpose=request.purpose,

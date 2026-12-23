@@ -22,6 +22,7 @@ from support_agent.llm import (
     UserMessage,
 )
 from support_agent.llm.anthropic_provider import AnthropicProvider
+from support_agent.llm.cache import cache_key
 from support_agent.llm.pricing import cost_usd
 from support_agent.llm.scripted import ScriptedProvider, reply
 
@@ -141,6 +142,24 @@ async def test_anthropic_request_carries_tools_effort_schema_and_tool_results():
     assert last[1] == {"type": "text", "text": "It's order 13 actually."}
 
 
+async def test_anthropic_caches_the_fixed_prompt_apart_from_the_turn_context():
+    # Text that differs every turn must come after the breakpoint, or no later turn hits the cache.
+    sent: list[dict] = []
+    provider = provider_answering(API_RESPONSE, sent)
+    await provider.complete(
+        LLMRequest(
+            model="m",
+            system="Fixed.",
+            turn_context="This turn.",
+            messages=[UserMessage(text="hi")],
+        )
+    )
+    assert sent[0]["system"] == [
+        {"type": "text", "text": "Fixed.", "cache_control": {"type": "ephemeral"}},
+        {"type": "text", "text": "This turn."},
+    ]
+
+
 async def test_anthropic_response_is_parsed_and_its_blocks_are_replayed_verbatim():
     sent: list[dict] = []
     provider = provider_answering(API_RESPONSE, sent)
@@ -215,6 +234,12 @@ async def test_a_different_request_misses(tmp_path: Path):
     await cache.complete(request("hi"))
     second = await cache.complete(request("hello"))
     assert second.text == "two"
+
+
+def test_turn_context_is_part_of_the_key():
+    plain, noted = request("hi"), request("hi")
+    noted.turn_context = "It is Monday."
+    assert cache_key("p", plain) != cache_key("p", noted)
 
 
 async def test_replay_mode_never_calls_the_provider(tmp_path: Path):

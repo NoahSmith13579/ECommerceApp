@@ -78,9 +78,10 @@ def build_request(request: LLMRequest) -> dict[str, Any]:
     kwargs: dict[str, Any] = {
         "model": request.model,
         "max_tokens": request.max_tokens,
-        "system": request.system,
+        "system": _system(request),
         "messages": _messages(request.messages),
-        # Caches the longest stable prefix (tools, system, earlier messages) between the calls of a turn.
+        # Caches everything up to the last message, for the next call of the same turn. _system() adds a
+        # breakpoint of its own for what later turns and other conversations share.
         "cache_control": {"type": "ephemeral"},
     }
     if request.tools:
@@ -99,6 +100,21 @@ def build_request(request: LLMRequest) -> dict[str, Any]:
     if output_config:
         kwargs["output_config"] = output_config
     return kwargs
+
+
+def _system(request: LLMRequest) -> str | list[dict[str, Any]]:
+    """With a turn_context, the fixed part is a block with its own cache breakpoint: tools and
+    instructions are then read from the cache although the text after them differs every turn."""
+    if not request.turn_context:
+        return request.system
+    return [
+        {
+            "type": "text",
+            "text": request.system,
+            "cache_control": {"type": "ephemeral"},
+        },
+        {"type": "text", "text": request.turn_context},
+    ]
 
 
 def _messages(messages: list[Message]) -> list[dict[str, Any]]:
