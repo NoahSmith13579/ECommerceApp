@@ -4,6 +4,17 @@ import re
 from pathlib import Path
 
 import pytest
+from test_evals import (
+    AGENT_DIR,
+    CANCEL,
+    CANCEL_SCRIPT,
+    CONFIG,
+    DEMO_HISTORY,
+    SCENARIOS,
+    FakeWorlds,
+    judge_says,
+)
+
 from support_agent.config import AgentConfig
 from support_agent.evals.__main__ import main as cli
 from support_agent.evals.compare import (
@@ -37,16 +48,6 @@ from support_agent.evals.scenario import load_scenarios
 from support_agent.evals.smoke import run_smoke
 from support_agent.llm import LLMRequest, UserMessage
 from support_agent.llm.scripted import ScriptedProvider, reply
-from test_evals import (
-    AGENT_DIR,
-    CANCEL,
-    CANCEL_SCRIPT,
-    CONFIG,
-    DEMO_HISTORY,
-    SCENARIOS,
-    FakeWorlds,
-    judge_says,
-)
 
 pytestmark = pytest.mark.anyio
 EVALS = AGENT_DIR / "evals"
