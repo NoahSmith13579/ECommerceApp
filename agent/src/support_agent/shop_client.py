@@ -15,7 +15,9 @@ Errors follow the shop's contract: the body is {"error", "message", "details"}.
 from __future__ import annotations
 
 import asyncio
+import functools
 import random
+import ssl
 import uuid
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -71,6 +73,12 @@ def new_idempotency_key() -> str:
     return uuid.uuid4().hex
 
 
+@functools.cache
+def tls_context() -> ssl.SSLContext:
+    """One TLS context for every client: loading the CA certificates takes longer than most requests."""
+    return httpx.create_ssl_context()
+
+
 def _is_retryable_status(status: int) -> bool:
     return status == 429 or status >= 500
 
@@ -102,6 +110,7 @@ class ShopClient:
             headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
             timeout=timeout,
             transport=transport,
+            verify=tls_context(),
         )
 
     async def __aenter__(self) -> Self:

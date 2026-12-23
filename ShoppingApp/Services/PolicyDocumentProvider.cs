@@ -40,7 +40,8 @@ namespace ShoppingApp.Services
 
         private static PolicyDocument Load(string path)
         {
-            var markdown = File.ReadAllText(path);
+            // The same text whether git checked the file out with Windows or Unix line endings.
+            var markdown = File.ReadAllText(path).ReplaceLineEndings("\n");
             var title = markdown.Split('\n')
                 .Select(l => l.Trim())
                 .FirstOrDefault(l => l.StartsWith("# "))?[2..].Trim()

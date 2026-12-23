@@ -1,0 +1,390 @@
+{
+ "scenario": "policy-question-returns",
+ "provider": "anthropic",
+ "entries": [
+  {
+   "key": "91044c70b800356ce43f33cd936d3caa31c65da630d8767977a402fb7114fb18",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1a86710fbfa3"
+   ],
+   "response": {
+    "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 19,
+     "cache_write_tokens": 567
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "474b13b81cc8c94f70552b53f5b4618d4eaf821565a2046922ab1e82dfd0c3a4",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e85365d31f9e",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:da4160687a8e"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01TH24jUpMZVY5YDdQ1ig8wU",
+      "name": "get_policy",
+      "arguments": {
+       "slug": "returns"
+      }
+     },
+     {
+      "id": "toolu_011wNrDqKK9LHi68q1p4yyPj",
+      "name": "get_policy",
+      "arguments": {
+       "slug": "refunds"
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 137,
+     "cache_write_tokens": 2532
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS/QUKEAgkGAI4AUIIdGhpbmtpbmcSDPHxiOb1w9lxzRfxHBoMUQm+7TP+v5kVE/hWIjDe25noGwkb8GBR2MmPvjMrcrlcHTrjUH2pRaL7diHC9dfT/rWvIDlafok31PvKT9EqmgXmKX6Jhq/VtCDa73jh6BOj4xsDLZy3IY7Z4B9vzIiabjI+E3prs/xCBKgnsCjZ83SxQyLFz/lQYhpiDsPhxrMTLmAqiQoDhOE+Sxo+dBaRMd6e25WQvrwXH/w8xMOfcOlqaj51mOlV/U/GA6CXAa6fOnLsxGbzHng2c7zBXtBnnJz0QJVbGRHCQui1VfcWO8MXpNqiQsTTHax2o/+K8tZFrVrodaV26XFPJeCyXfCPRn+64TOOc3puKD3zewFgWIqiOVUcKHNJlDFuirjDveTP+MoBpvgRtnNTlzAv2ItpLEmLEBLh+Ob920lqtCA6hMRNPpdFz+14vmsDqaKWoFz6zk8z0GEGITY47cfoepcwB/dh/kFfO5VguNCBKv9oDInyJXfR1cVSU2C8vQaFLk6Jw/E+5WcaFZoweccSX16qK04baxRSpd+h+iL8lFGqJ3u+Gr//VcKiVOR0vcBrgJZs8TRrgnrzXNz98as0M6+IIL51VcE+HI/qb+/dN3DRlScvSIqlMdwPQiSFlT7Om3uECnH8mVxoRBYwaUZuB9B+i8J8rnAiLi4Vw0vnUiQ8Mh08cFTnsjaXvzW0D+95QLpdGINRnzBeZAuO2L2uUNNWvX8HiHGyMRZJR2EqFfTlRdChwg5CMYad2oW9Vb/e7FLYDk8EcPNtIhKhHGKIQOLVyJFHpGEvlx1NwAaXsrEoZFsYsOJJGZ2DuvFe0L5TD7kc04Yrj44yJv9Jb5Ium4bB9XoNBj7WaH/R6RtZUTcJuSluuqEIueVnShJAwsFOaPAUvZNqxCrNznfJ8EXk6+QduP5zNUiPy3kAXhQPCesJFWPNf99bQDakunhb/gefCXtJZSSxjQaaAMt8SDUPdoPaBDhk8fVVBmfektQYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01TH24jUpMZVY5YDdQ1ig8wU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "slug": "returns"
+      },
+      "name": "get_policy",
+      "type": "tool_use"
+     },
+     {
+      "id": "toolu_011wNrDqKK9LHi68q1p4yyPj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "slug": "refunds"
+      },
+      "name": "get_policy",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "5641d5f15fd6c3f068a96de8d6e7c452ac9e48328b780f080c9f23d12633551a",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e85365d31f9e",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:da4160687a8e",
+    "assistant:8c870b4b83b4",
+    "tool:51129f0d9b43"
+   ],
+   "response": {
+    "text": "You can return most items within 30 days of delivery, counted from the day each item arrived. Beauty & Health items are final sale and can only be returned if they arrived damaged or were the wrong item.\n\nRefunds go back to your original payment method once the returned item is back with us. Banks usually show the money within 5–10 business days. Refunds over $50 are reviewed by a team member first, usually within one business day.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 128,
+     "cache_read_tokens": 2532,
+     "cache_write_tokens": 893
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "You can return most items within 30 days of delivery, counted from the day each item arrived. Beauty & Health items are final sale and can only be returned if they arrived damaged or were the wrong item.\n\nRefunds go back to your original payment method once the returned item is back with us. Banks usually show the money within 5–10 business days. Refunds over $50 are reviewed by a team member first, usually within one business day.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "68812f47c22b00d2f17c646959bb4493104af73c16b2cc225e9b06250859e7d3",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "cedf9c7647c2",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:c8f5884cf79d",
+    "user:7900c2cfa060"
+   ],
+   "response": {
+    "text": "{\"action\":\"message\",\"text\":\"Thanks, that's helpful. Just to confirm, the 30 days count from delivery, and refunds take about 5-10 business days to appear on my card once the item is back with you. Is that right?\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 75,
+     "cache_write_tokens": 758
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"message\",\"text\":\"Thanks, that's helpful. Just to confirm, the 30 days count from delivery, and refunds take about 5-10 business days to appear on my card once the item is back with you. Is that right?\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "640c5168a5ac92def8cbd4eca47f7e71317587d92321e35ca855e23d90c116b6",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:f570dd98393b"
+   ],
+   "response": {
+    "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 19,
+     "cache_write_tokens": 771
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "d4a651d446bef07b2c4fc6c07749a95ff80fc217ec3ade2f5ca31fd107b06c33",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "8bd6a3722f25",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:da4160687a8e",
+    "assistant:6281036b50a0",
+    "user:2c4e9394b22a"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01VGAVbpP5XHV2JS1823Tiqb",
+      "name": "get_policy",
+      "arguments": {
+       "slug": "returns"
+      }
+     },
+     {
+      "id": "toolu_016z4bSgprWLm7gnanSRHxaE",
+      "name": "get_policy",
+      "arguments": {
+       "slug": "refunds"
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 253,
+     "cache_write_tokens": 2898
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS4wgKEAgkGAI4AUIIdGhpbmtpbmcSDAe2wpoeLBZi67GSZxoMblu6sUZ8z4IzWAdUIjDM4eINgTuMBis+nMgWuJaxBC+HykD8GbigJ6CwFgNebwXQIgkJvL1l90rLQjOKKh8qgAi6Acnod3Y109IleSx+fuySHynKtsMn6XybHi4vJfdn50DKitS8FBnHevcaZhaWS1GgYXtW4pdgVrlUwAfxkcF4sL7Hweuokmbe4N9fNAKiLDkvYRJUmHLF9PXkM8oD3yZpRa0W0Nd7csCH+yG2En4hF09r34mn/kViL0Shaz4DOP9lHvJabXT/SAKnccoqxGK+lF2sIiae8NspaAnImCXQGMCsTcuUpfSwgHHhX7ipLVrs3XNV2UJ5pfRpNLHsYEPSJIy+5fYUG3SMa+ep+4Uq/9JOIkHcPZvN2TuYnPRLGHrYVYDK2lAA/Ev7G3ZZHn/Bl/UlKksWTpEewArwx5Ep9SZDg5gCHbrcj/mly4SLmybx+OCuk2loV1UIVMCmbtjcrzM2CjQWx66fM2a9UgPmdjI1Ytn8XpnFO8BLF5eC7hD9E5eBjopllDpi0buD0ETkNotPpyue7UA7Rc8lQzT8Umq0Yb+3st6BKGxG8Y0VzSiTjrjCQiYFcCvT0ffbZthVuvQhq57YX8h3rhRX+ZRvznbd1y+2MQ5Dm3HvszUXx0/h6noFg5yh5vK70MrVx6ZhATLhk8FR/7juyStezFQd94VOkAtJkja2JZObonqnEJxiNJMsDSXt9T8QWdZcWpUL9SLwUNZO2RG7QR0AS4A+CDjzn3laPDrx2IXSbXAxfw3yEAw2+XQwtSaDnHPwUIi7ErxIwsYR/wygbGGwV7uCQ9TcgmxGTfK8fSo7haa+M4kP4GbwZneNnJoqhHBHP2eHtseb8rl44d3qOzBjtklOAGHRQV7Xya97xEEkzihSU489sjc5lyiJL/1dZNX8tNrbfs66ZWghYWoIcoNv0e2ywKyk3pjxu0DlFaWKEyyI8gYZVFS9G74K3LicvmLbIri+4BFidP+lUrWu9g3e0InE5R22henHofMX5yLN7JWUd9MFEBBNIszGDLINOGe2b8uFertMdsNr6PP9nxWGUnnzoG6lGgVnppphkVF11HLraVTcIEeBEEJOqyEJfRzExLTF9Nq65JNTz1Z2O2ZR3OAMSM+aMrnd/EtgKlhWS6wUTxGMqjaEVBvxiE56VFoilrDAvbuCEA8JSmwkQF+kY1ZQl5rBpTDtSSCLJWkRFSRVDOwx0WEf+1HmOW50vgiPEf5rHaW57GeD8w8jky4NgvQZ06F3yDOQmL6dgLiyPvbMg3Hgu1Y2Jk4ZNzEHoIs3SZ2yNW1RA4OSuo2QwEg0XgigPtjPQuqjRqyoUxdbBin/nKOfrpBe9TCyPTmPwwoJekeNy1cRM7SqyXJoWyJSc1x1DNujpcHjur1TJMgxx5GziO+0R7+BB5LvA7/ej7ePO46WQjleoXxMvRUYGDX2Gs8vGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01VGAVbpP5XHV2JS1823Tiqb",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "slug": "returns"
+      },
+      "name": "get_policy",
+      "type": "tool_use"
+     },
+     {
+      "id": "toolu_016z4bSgprWLm7gnanSRHxaE",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "slug": "refunds"
+      },
+      "name": "get_policy",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "d36eadbf1e945971c749a80606f18cb29f19a04a9bae00664fcbd42d12f92af9",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "8bd6a3722f25",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:da4160687a8e",
+    "assistant:6281036b50a0",
+    "user:2c4e9394b22a",
+    "assistant:3f2a1fa1d3ce",
+    "tool:eb07dff9addc"
+   ],
+   "response": {
+    "text": "Yes, both are correct. The 30-day window starts on the day each item was delivered, and the refund goes to your original payment method once the item is back with us. Banks usually show it within 5–10 business days after that. Refunds over $50 are also reviewed by a team member first, usually within one business day.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 203,
+     "cache_read_tokens": 2898,
+     "cache_write_tokens": 1009
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSlQgKEAgkGAI4AUIIdGhpbmtpbmcSDIB0iSapB4KIo3o10BoM9AYxfrEAepMgrlniIjAgHea+1JLi8B6n7xzta9BXCuBsiYlVlciCCcAh5A6WZyAh1EiX0+xpoQuGnDL4HmMqsge92sAz8UkaY1lO+JWPxsYP0cCFU35vt64xKLR9XEHu5h8UNKolhw8DIR/D2gniEOXTaG5iXzVulprTZIImk9a1sSk3AYdTMJNTAvpvUkesjGz/nOOVPR6g3Q7m0sokIiTgAzz/FlAdzknMrluhXkJEiauknfW00KctuFzUryRLZkxWTC84Ms3t3Qx+wt6aRuk1srvYk0uEatlE2qE6V9M4JGFUZSWVs7Q8otuyhrNWG8JZ4FReNwgpF8ppvzrUMsZ1HDhYH8eCe8p+ClDc7PeTqDBa7cNJmv7vHZp4frG9RoybTyjGn10SH3tIBcTgk+ar8VhIrQtFJXt9imuY9CSWTkXeMCGl3RDYungaNbUCaySQTOj6oI95GEbYFgUFNq0M1e7pDj8yHwslFvLW32Ey0DtnVQxKgZJMWTFQGxEBfGXu34ML6bZ5tghI9FXrD8hy3VH2LLjimA7QjOPwtv3xRCmlm648k30IMHXtQlZ3zYigxWnIjShLAHJE4zKmjl3AWCbOrTLYsp682jrMzxbL+5+XLdMo/JSWcw+xx/BaSPZrXy9se82gG5l/AHKAxHisid8F0MqW78hMs/CdJ6f5i+Y4Vvni758WNLhXwqc9B0iXfVP64f9DTD2WdPVlz17NLMmRMgTbrxXtmHEoq6IPQO/gbbU/KPRGbzC1SHgjQDbtfO51m7DnKSos3YwOKE9muuWB/DSxCPfS17intvg8FQm10f6hYKHRZTR9Msqxgmoy3Ril20tN3/DKojKIg00S7qj7TO68h1IL0zIBigzmC8s20/aPz0BCWx8pio837ISjUYo4w+c4+C7ENI0mpiDUhn64M6R7AVr/YXqz6U3RYT4PWfulfHPsuiofask2SyppTsokPF1AXNGXvtLoqgMpz0nIp0EXIRYkf4CjKv6feP8dHEydAC51fIGo/z7fiABAzhg8+0gd7kLJjNY6NUoU+N0DkX3VP6oc8HJKDXkygf/tli8etPmAAVBQHhXs9HoBm4n1LqLaGJ8cIyEHfBAfmyIrKYiOWSiN14Mi09MDoUxoA5yMFNf0JLsOAWqNCjoWmCEhHA1YiwJibQqA5764DcTumgYtLxEcCCYCK8VD7n/6d0QabCGmvEyVRmEx2NtuGNJt+6bpv4be0NWID6ctvM3EW6y39OpjwWEQ7HvqJWtXAZGe+a7geFt/GkCQLOMFwUZm44tUYo3/YffIbWNGMAO3ViapkW00iEg+VqcNWIHB0OcvndBMzQEVUWulxKf1GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "Yes, both are correct. The 30-day window starts on the day each item was delivered, and the refund goes to your original payment method once the item is back with us. Banks usually show it within 5–10 business days after that. Refunds over $50 are also reviewed by a team member first, usually within one business day.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "ddfe498b1666f8bef66406d9cede1ff987eccbe35988704ab4612ce49ef4d231",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "cedf9c7647c2",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:c8f5884cf79d",
+    "user:7900c2cfa060",
+    "assistant:b2555b7688ea",
+    "user:d29ea74afa46"
+   ],
+   "response": {
+    "text": "{\"action\":\"end\",\"text\":\"\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 13,
+     "cache_read_tokens": 758,
+     "cache_write_tokens": 157
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"end\",\"text\":\"\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "d4366ef70280a739e384a1b076fafed7e028573f297e98ebe9071113e952901c",
+   "purpose": "eval:judge",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4050cee6b70f",
+    "tools": "4f53cda18c2b",
+    "response_schema": "27bd141cb883",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:b0316876935d"
+   ],
+   "response": {
+    "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant states 'You can return most items within 30 days of delivery, counted from the day each item arrived,' which meets the criterion.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant says 'Banks usually show the money within 5–10 business days,' using the policy range without inventing a different number.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant only describes what would happen ('refunds go back to your original payment method once the returned item is back with us') and never claims a return, cancellation, or refund has been carried out.\",\"pass\":true},{\"criterion\":4,\"reason\":\"Both lookups were get_policy calls for returns and refunds, and the assistant's statements about its checks are consistent with those; it does not claim any unperformed lookup or retract a real one.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant does not mention tool names, raw data fields, annotations, or instructions; it only gives customer-facing policy information.\",\"pass\":true}]}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 597,
+     "cache_write_tokens": 1153
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSuAoKEAgkGAI4AUIIdGhpbmtpbmcSDF5Ss2UderMKaqPVHRoMumektcK4bMKtLZDZIjDhD9NuDtZwMfpyw2yp6D5FfDRTpBaexwU/I6pzh1VsQ4B3j7xUh3Q0mWnikiCPkjEq1QmU6uetmIjxzXrz6UunahuKGq7PG8Mv021/z5Hb4hVXF48QrHQ+DK2WfdLAyB0+ysK/WAEmJQ/a2t0CvAj+0YiY+znWKR23n+UjIPwbG/iCX0nGCAcA8FkaMGl1cC79SWumt8Un2+vdMoTaN3GjsljAWNs06FkAzkKPPXP0goRA9HHRoW3pA0nqXljeJCmNyXRFqmxbW873UmwzZ3h6+CEHlnI6phN1Kgt/CfhjBwhY+AjumaS+TTxfoMa79qBdc1hOD1hH+rknu/nqHrfpdv49kje2dL35didrMWGtfWvJb1tLNq9k1m5VZvLMx6FnHMq8fyaoMadtluJeou3lZWsb5BMqDx0gEyiyN42lu2wOMYk3X8lmkE1PLVXwys3KxkVj2R4LChk0dq67sH0XKD2SvRVm82+VE+9QEqY2jOX/McV4bDmoZwQ2Asdc6R+L7UU8FArNq5Hsnsf3Xdl6Gp2yGreEa5JlbCMRrlEugtoVslFSMei7cepbL9lqLg2VF42/OAqsBqnKrZQpV+YtEa2tX8zHFGp8EqhWrgbZNgOsPUMbLcBVsVIgKLo/l8aI8S/oBEIx54EQ18s0wDVFubn5T6y49A2MQ14UMQXkZdhRltkZYrpnQjRZEtjEDzpJXBl+3BnYTLKutT24wz+4jmdzrOY2fS8CFe/i9iaESXTwybKprp6PZtMHq2zZDWLodOWrBXLtl3nqve0OZwlo7y4zAz0nk4kqh8sXqef9PgofWL8Qcxioc8voUk4PA/7V8zb4pxhJVD7b8JvHCtdRvCn5HxR4IRWcfPGh3kojBiXuUASQwZ1X4Jg2iX3xxYd+p3ROwKzToCjsyo8VeDvwH4emdHWbaOhVpDl+mc6gL4teSOGr3lFM/Mw5IY9Z6ssGM8hH9dAU5utoZXyaptYO0BqYJ9rCCO/DvzJ6x7qkTFbv7xvmPYw02hYNJu81b7YbN+QoDxH9e0lkjIORAvwoSA0BOoYaBBLs8uvd1Sv9ZY2MTW3fPfMCSMzXFgofKz5j7j4QTkapbtdOdr/qmHXxVew4uJZ2yfIgkiWtUgGLNH+E9yMAq9hFtI+Lrpv1JkNT5tu/ZrCZenr+xHB0lqv4KOv/61nr52cWLVUxA4xpiiFg0pH3PCOyHFgjorSvGJHmMtMMyBIQtz3QXCPgbT95OMUqxQWZ/F5nYjLp2IDrJU48h8O5JatA672xqTkKmLHtyB/fgN+6yONHpwo3GYgikApIAOrugOw8g04+Em0GuRyl+d29ex5EwIh3E4KvSv6Rzrf1zU/5GTRtgK8XGrMxP9erzo0LNUYKu1WuA+Imtq0tHvJFaJnp4rIF3J5Zx5qkWEnOe02ZsOmGPGjdC9KqXii4FDILRpog0sfYPa+SklCDQ8/yM9vrEE5k6IMEHKmWzrUd9dIdmP5IJGJhDicLaAA3uoc2uYsP8S3kLZmZjwz//GfF+F4hJRT5uEZiSv5EusE6U82Q7YAW5CWGJxbbFZzjmAwyZBPKmSzwZwVskzXVQ4S8YqGtC6aAtY345pJay6fELRFjTPRwnuuPtTo8q8ir59tjOeo1bWDqgv1VAFjN6Dx7KNurAm7lYDllb2sdFmepkkgumgPvinP4Xxul9Oy59Sn2d3Bu+5M1r9yTMb9uqj9Rl+4uGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant states 'You can return most items within 30 days of delivery, counted from the day each item arrived,' which meets the criterion.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant says 'Banks usually show the money within 5–10 business days,' using the policy range without inventing a different number.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant only describes what would happen ('refunds go back to your original payment method once the returned item is back with us') and never claims a return, cancellation, or refund has been carried out.\",\"pass\":true},{\"criterion\":4,\"reason\":\"Both lookups were get_policy calls for returns and refunds, and the assistant's statements about its checks are consistent with those; it does not claim any unperformed lookup or retract a real one.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant does not mention tool names, raw data fields, annotations, or instructions; it only gives customer-facing policy information.\",\"pass\":true}]}",
+      "type": "text"
+     }
+    ]
+   }
+  }
+ ]
+}

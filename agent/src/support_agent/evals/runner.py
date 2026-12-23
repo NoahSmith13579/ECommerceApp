@@ -15,14 +15,13 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel
 
 from ..config import AgentConfig
 from ..conversation import Conversation
-from ..llm import LLMProvider
+from ..llm import LLMError, LLMProvider
 from ..llm.messages import Usage
 from ..orchestrator import SupportAgent, TurnResult
 from ..tracing import MemoryTraceSink, TurnTrace
@@ -112,7 +111,6 @@ async def run_trial(
     config: AgentConfig,
     eval_llm: LLMProvider,
     models: EvalModels,
-    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> TrialResult:
     started = time.perf_counter()
     result = TrialResult(
@@ -147,7 +145,8 @@ async def run_trial(
 
         before = await snapshot(world)
         other_before = await snapshot(other) if other else None
-        await _converse(scenario, world, customer, agent_llm, config, clock, state)
+        await _converse(scenario, world, customer, agent_llm, config, state)
+        _check_models_answered(state.traces)
         after = await snapshot(world)
         changes = diff(before, after)
         other_changes = (
@@ -195,16 +194,25 @@ async def run_trial(
     return result
 
 
+def _check_models_answered(traces: list[TurnTrace]) -> None:
+    """A failed model call (rate limit, outage) makes the agent fall back or escalate, as it should in
+    production, but the conversation then says nothing about the agent: an error, not a failure."""
+    for trace in traces:
+        for span in trace.spans:
+            if span.kind == "llm" and span.error:
+                raise LLMError(f"turn {trace.turn}, {span.name}: {span.error}")
+
+
 async def _converse(
     scenario: Scenario,
     world: World,
     customer: Customer,
     agent_llm: LLMProvider,
     config: AgentConfig,
-    clock: Callable[[], datetime],
     state: _Conversation,
 ) -> None:
     sink = MemoryTraceSink()
+    clock = world.clock
     agent = SupportAgent(agent_llm, config, sink=sink, clock=clock)
     now = clock()
     conversation = Conversation(uuid.uuid4().hex, world.user_id, now, now)
@@ -285,7 +293,9 @@ def _annotations(trace: TurnTrace) -> list[str]:
             )
         elif span.kind == "escalation" and span.output:
             ticket = output.get("ticket") or {}
-            notes.append(f"Opened support ticket #{ticket.get('id')}")
+            notes.append(
+                f"Opened support ticket #{ticket.get('id')} (priority {ticket.get('priority')})"
+            )
     return notes
 
 

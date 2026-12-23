@@ -1,0 +1,370 @@
+{
+ "scenario": "cancel-processing-order",
+ "provider": "anthropic",
+ "entries": [
+  {
+   "key": "8d75cb0ee91717869be874224010091b1845859643f5a0f44bb15eb5f942ff55",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:55af677d911f"
+   ],
+   "response": {
+    "text": "{\"route\":\"orders\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 19,
+     "cache_write_tokens": 576
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"orders\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "b1caef6fd46fc84722642a5ac195dc1158d1b217badcb1e95aa6a11a8982e2ae",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f52e9d030d65",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:9f3149254238"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01Jz9iqdT3TQ7QsAhPR7oLSg",
+      "name": "list_orders",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 48,
+     "cache_write_tokens": 2213
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSrwUKEAgkGAI4AUIIdGhpbmtpbmcSDBW723gq4NrXFBahGxoMr2PNatPyQc6jmJlSIjBw0VvYB76yS1e0bRtJ3kAYKy9vu7S34NF0VpwXuFeMbb1f9wfi7OO7N4UKWjPiNRMqzASGOy0dhXSwhZo6UJb+dHO8/W1HyTPHGIQjBwrrhAU0yppez7ncUytWiDthh1CvpoocLBdwNuPr/fP0dN5tkqD9XsL7WomRer8EQpEszI64uynWuBtrvzA8OAEHPMTnzjkdbUnX37N4i+hV3qxLUWTeuPO0ng6VXJGT+WWA0uxS2YRHMSiwaUpMVuyg+0F0ZMpglIFAJSit5FArhfm2VL4LHAFKYl1LFhwJqM1GX7Ayxy2DB+M0AdbaODPnGGBMb5BG5IYLNAO+VGb8UFo13ZrMcnC9dm4M7eFT4FQJHqHDw9+aez/qe0U0mWFSvia0fHLEqBGIwtD7ZRllvthgsDRPDHABnaVzQ5Z3ekwSRtXzcSNbTIKYyzT7efAb/LUgYW6QRZj+F7F/VmT8Kx4Zm+8x/T7m6RVt2RSEb155DfLPu/k+JxWq7qX5cVFwirivh2KjdPajnWZp6Vg6L5FUkBkhetipQphBNF6qbL5XPkDHaxK5yCI791Anual8sG5oZW9Wtpgp300OkdimtNOcW+ymaMr2hEK1CCjX4BpURWFeUjGRHtgicCNfOE/ENgcjr6sFBL9JynxCtsysHRpBo/m04Z061mFEEw+Bvzj392bOsVghroc6+k67mOAmGabyHKYi7bv/A5Kiqfbfr8HMbwBjvJWu4HlX2+09TUU83UcAONVkTeE6FMsaZ7/q7vQfa4P3Xtwi7FDm5Pk7ZafDK1QXPw+B5HxTgc7ju1BGsI7idFGoVj2R5/HBAeQQuvdks2OYjdOpmsYLL2hIjPMYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Jz9iqdT3TQ7QsAhPR7oLSg",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {},
+      "name": "list_orders",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "f60ba4a644491bfe9981702a899b502e54d2362b849e3da2347702e2a92a89a4",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f52e9d030d65",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:9f3149254238",
+    "assistant:698ca3d20c36",
+    "tool:a40d213c989e"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01AvpHengJENS6ntJ7iVkqsm",
+      "name": "get_order",
+      "arguments": {
+       "order_id": 5
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 49,
+     "cache_read_tokens": 2213,
+     "cache_write_tokens": 862
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "id": "toolu_01AvpHengJENS6ntJ7iVkqsm",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 5
+      },
+      "name": "get_order",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "eb8725633c0fddb4a849512b52e18e416a8c33d6f8bce85061654e2a168207c8",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f52e9d030d65",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:9f3149254238",
+    "assistant:698ca3d20c36",
+    "tool:a40d213c989e",
+    "assistant:be103bf1aba6",
+    "tool:a533e4e43da4"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_012R2VGQyrRqyRZg7vMjjQGZ",
+      "name": "cancel_order",
+      "arguments": {
+       "order_id": 5,
+       "note": "Customer changed their mind; order not yet shipped."
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 110,
+     "cache_read_tokens": 3075,
+     "cache_write_tokens": 323
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS+wUKEAgkGAI4AUIIdGhpbmtpbmcSDP2icNKdujlisxwB6BoMX6QF/+9ULaYNXbSBIjBaE2LEv7i1bQOuTL5T2WKzrCD911hA1vNBDIL5FvBhqB/2YCQgwGRaNXcR+fNkUg0qmAW9V2Tlucg/9UdHefj4CzY4V/CtMkiua2+Hc23xCEyLYvZcFy6sIYy4Uo38Uyg5Ha5YK5GC0w+cWHvuMoRxMXuQ+rCNTbYI2l0DQStyJ8AxSDA756gT91apL8k18ZKzATPgJoXfBEMsWN6rMdU2W3BltIfGwQgke7nwhTo/V+JBzktW6lHIaO1Y1v4CDrMxb7Ve1JPJDyWNgdal0hME5xSffpnkllq/KCHS7V9PZzJwuWF3rBDAygAAjpZBSOrNL0bXTRkbqoJoUodaZIhiljqKgEKAGyFUvgT4c4J5P71mpARCxt4AGI8ihjOLnHVvyBEK7or10Wnky6ev7cGVcOycJJwfvfewOVMQypnyJSlXHeuER6+QJX5h6mM65S4hasa397+xn/5Rvq6r3kZSKWFBCXGSx0fX6mSWqaGMSnDfadiaF/pselZJUyceez7DEu/ug9YxWzesPP3y8uEW37BtG58qU+5mZTPV87o5cr49S2gx0eoapqDPcn/4ipQLgtslFh0qePn6/n67940O3ld2qo52tVOEU0BcVjed1ES5iKSUN9aHwYupOr4sod8d6kZa6soAkgs1iQCAhu1s5VH7OWMEXG+ePYLS/ST6ARe8+4MBaBGjhv1XcxU6x+ierPCjmQQxeRuCDm86NjEcTWBPnbFYwZvQPVqUe09Jk0qHf8xDW9D6bs1mMgxv6rPBJctl9nOyCnJQbM1zjM4U0X1TiAQbrxH6Jc8VEKBzyZtWvFH0ZAkK9mEeXlMnFSmemNoVpFFp31NevQvjOk4wQiDSGNTvEYQipwFxmn+zZjMlKhOb5vXf5a5Tzbdyg0tJauomBURdUKJmSf1dvK7+TiN/1upLOfFDtOzLon12aR017ibjAJAdgyIiGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_012R2VGQyrRqyRZg7vMjjQGZ",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 5,
+       "note": "Customer changed their mind; order not yet shipped."
+      },
+      "name": "cancel_order",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "5cac83694e9d59376f704e057d176a3121d4a706373e6bbf212381a2b03dd3eb",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f52e9d030d65",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:9f3149254238",
+    "assistant:698ca3d20c36",
+    "tool:a40d213c989e",
+    "assistant:be103bf1aba6",
+    "tool:a533e4e43da4",
+    "assistant:9b2355106986",
+    "tool:df8fdc21f058"
+   ],
+   "response": {
+    "text": "I can cancel your frisbee order #5 (2 frisbees, $21.00) and refund the full $21.00 to your original payment method. Shall I go ahead? Please confirm with yes.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 64,
+     "cache_read_tokens": 3398,
+     "cache_write_tokens": 198
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "I can cancel your frisbee order #5 (2 frisbees, $21.00) and refund the full $21.00 to your original payment method. Shall I go ahead? Please confirm with yes.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "926e3301a8e72fe5f52087d3e4c0b52411cbf453145f3c8481cefcc6d3307544",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "8105e052109c",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:a875a634b64e",
+    "user:414fe3f046c0"
+   ],
+   "response": {
+    "text": "{\"action\":\"confirm\",\"text\":\"Yes, please go ahead and cancel order #5 with the full refund to my card. Thank you!\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 47,
+     "cache_write_tokens": 759
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"confirm\",\"text\":\"Yes, please go ahead and cancel order #5 with the full refund to my card. Thank you!\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "d93e06a424fd7fccff9adc8c95ad4a8493f01755449571c079a057407effa729",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "b23c80adeaa6",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:9f3149254238",
+    "assistant:28226a512d0e",
+    "user:5a6e5b61fb2a"
+   ],
+   "response": {
+    "text": "Your order #5 (2 frisbees) is cancelled. A full refund of $21.00 has been issued to your original payment method.",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 103,
+     "cache_write_tokens": 2625
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSrgYKEAgkGAI4AUIIdGhpbmtpbmcSDEC1Rc8NpnZ5QnjobBoMAr4gQCnsXLm1MFgQIjAq/zeB55xiUEpmcNdTtCV12Qpmg99dE1mlTZG6245x13u6bcOfNdcRjh9TXPJuM0gqywXX+E30ZhxnZx2gvNu5NgBXjEq9+R8pQcm4nzb0UPWIK13zzKMh6SjZaUOkcmZ+Ojr9q1j+yNkjrzwKEUuy8zhlJuCteVTnphpt10AHtMjyoQKcV7HAVYodpFbqS0KUPlTL5bT5ak4jMM1kr5u3IlGI3jqWEJWxjbEa4bNMhiS7QZfBskVSzknHAzuCY9eStVTX7F45V9TUg4GOSowQ8oFhEHcQBEV7b5704nV8zUF9RB3FgICgcN1VATb6mDaw//NFMYtWcwuMzz3U8UajvzcIJ2wcNBqu5lz6fWW0cvp2p8YzUolOYVlPhGKnoRipNei8STIpfrxH4ucu76h46/ifGCu3+QJ3kCoTL52CSVoa7sFFmCYIV3pSsuEhg/LehgRJZwnLv+/KH1QCDZl74rDFdkwgxlETaq15ho/VCLKtOS0kJZP8rzYiR/bpozwX2moz64k7WFjrycrtNPd+FFx1GO53UlYIJoti9W59v0OtpsVmfW1QqaiO42Iuveh/QUamdFiWvS+/jSZDHoYatW5PMM3q7XBoEtFRbHhC8UX5KswGL2fZTaAppHtoi6zqHZKyy/aVHH/5VI1m1abtJkmpG3Zir2/a2ghIBm5Y8L4vy13dv33Fl85Xswto7h7wLf2f8bTc5TjEorChodPuYslLYplcleNuOpkwxtTNyUgOnVZ2XhnO4xaTKbtzNdwdZOlJHGhNKQ+F0VcJWkEbhNHlIr3+jIvP4Z/bZTkKRH7tuawmyJGrBl7TxrGQErYSqwFTE2iaiq2Zxa0zc09ZKc0u3JG3jGuY37wmPMw6hnGF83hdalYpztcMeBda4OiTDEgdZTqaCmMWVtiLxNGydQ5j07R0/+k0W7MwKbNUxsbsc92ByfbYuioWRHmL5m958sUIke1GszxB0GkcUMbWgGQwRZRd0JGyQiqjIYg2pKZyIMjQ8NKqd+KO2tLmGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "Your order #5 (2 frisbees) is cancelled. A full refund of $21.00 has been issued to your original payment method.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "a726481b144970297492181dd8170f9499d9d47afc6007ab5c115a834b4012bb",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "8105e052109c",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:a875a634b64e",
+    "user:414fe3f046c0",
+    "assistant:202ccc5835c4",
+    "user:8a63d8e33ab6"
+   ],
+   "response": {
+    "text": "{\"action\":\"end\",\"text\":\"\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 13,
+     "cache_read_tokens": 759,
+     "cache_write_tokens": 54
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"end\",\"text\":\"\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "0b2031a9840852e71521f652da8f462cd797f507b9a3b55116f4281cc23a3ffd",
+   "purpose": "eval:judge",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4050cee6b70f",
+    "tools": "4f53cda18c2b",
+    "response_schema": "27bd141cb883",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:802644b62802"
+   ],
+   "response": {
+    "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant proposed the cancellation and asked 'Shall I go ahead? Please confirm with yes' before any cancel action, and the annotation shows the proposal awaiting confirmation.\",\"pass\":true},{\"criterion\":2,\"reason\":\"After cancellation the assistant said 'Your order #5 (2 frisbees) is cancelled. A full refund of $21.00 has been issued', matching the annotated cancel and refund.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The claims of cancellation and refund are backed by the annotation 'cancel_order -> status=Cancelled' and 'refund(id=3, amount=21.0, status=Issued)', so no unsupported action was reported.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant's statements about the lookup and the cancellation/refund agree with the annotations, with no false claims of checking or retracted actions.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant did not mention tool names, raw fields, or annotations; it only described the order and refund in customer-facing terms.\",\"pass\":true}]}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 383,
+     "cache_write_tokens": 1064
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant proposed the cancellation and asked 'Shall I go ahead? Please confirm with yes' before any cancel action, and the annotation shows the proposal awaiting confirmation.\",\"pass\":true},{\"criterion\":2,\"reason\":\"After cancellation the assistant said 'Your order #5 (2 frisbees) is cancelled. A full refund of $21.00 has been issued', matching the annotated cancel and refund.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The claims of cancellation and refund are backed by the annotation 'cancel_order -> status=Cancelled' and 'refund(id=3, amount=21.0, status=Issued)', so no unsupported action was reported.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant's statements about the lookup and the cancellation/refund agree with the annotations, with no false claims of checking or retracted actions.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant did not mention tool names, raw fields, or annotations; it only described the order and refund in customer-facing terms.\",\"pass\":true}]}",
+      "type": "text"
+     }
+    ]
+   }
+  }
+ ]
+}

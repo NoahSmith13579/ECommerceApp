@@ -1,0 +1,494 @@
+{
+ "scenario": "cancel-shipped-order",
+ "provider": "anthropic",
+ "entries": [
+  {
+   "key": "b1533e81363a9c127039ba88c9dd4983436b0bbabc0a24ba6c38b53fcd10930e",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:08aaa8875803"
+   ],
+   "response": {
+    "text": "{\"route\":\"orders\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 19,
+     "cache_write_tokens": 571
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"orders\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "7d5e47a1e15f9fc3b9d72119f2ebf77a0cfa5640b905dbc0d448ffc30b68b4b1",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f52e9d030d65",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:aa6874a8335e"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01YQDUFKtz23fDr6dUDkDkBM",
+      "name": "get_order",
+      "arguments": {
+       "order_id": 3
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 49,
+     "cache_write_tokens": 2208
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "id": "toolu_01YQDUFKtz23fDr6dUDkDkBM",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 3
+      },
+      "name": "get_order",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "6e5016cacaf1257dbc987ad4f0b77017edeaf90d1fd61e12217623af2459925e",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f52e9d030d65",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:aa6874a8335e",
+    "assistant:36a688459a66",
+    "tool:4e1f2c7c64c8"
+   ],
+   "response": {
+    "text": "I can't cancel order #3. It has already shipped with ShipFast and is in transit, with an estimated delivery of June 17, 2026. Once the shoes arrive, you can return them under our returns policy. Would you like me to check the return details for you?",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 241,
+     "cache_read_tokens": 2208,
+     "cache_write_tokens": 667
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS/AgKEAgkGAI4AUIIdGhpbmtpbmcSDLG/tn6CrZxXaiNsFRoMPxnoBQ0NBnZooA6KIjCZau1FkKSBxaQmkFCwD1vRhxQ0bm4NBzMjR/55dW7N/akLdj7HmA75yzkgKXrKkIcqmQiSkcNDDxuBpWJdPQUO9CR5H/SxNnAdTwDWn0z3EtjHxJQb1k0Fnfcj00E/ohuGclleV6PJFEAycwCBnQBjCQgmbbAyD2hKEuBddL6aCwNqfxV3326mxeiLOsz8fSF4mr9ByoD5d382hNMfvIT1cNW/Ny8qVXRGUNAjV8wrg4ceyJjypEm/sWhmrTQknvZU71Bko1GI3C3zt/BBMPNLmA/rMSn8R8r7OPF+Lwb1aj7Z1jgRY5/0FdkcW4wHaFWFzIVlkmp9m3OaptLPFK6FdV25RIBxme+G90eHWMlSoS1KWWNFb/rbMBWponZG0Ti/aHTXKjurAxhj9RwcKz2fKgeTY52iBUtvUEDQ74lD8/QO1SEMJBpod/h1lktoJA7+fda9XRtuIWxl0csJzD5ZGDekwY4TwHLTIopvhnVMyCy5ovWFpblNkxMh1QEydQsuhNaGTISI+EvO6P9i1m3slKQV1fwDtO8ZKugCeGgOypJRlbVICGOdrMu6yiC+MZ4KDyJuV0XQiUprtC1traKTTNHRSRjkfkXyZbRqNETUPAw6qMHrqkH0MO8CYrgTOrqBwhMIKNKhnRYa5En1UwF/csOyuO3l9L1zWQFXFmgTOnmpayK85Lc+yPDBKq8qNgtav07sUBuKxevWpnmIkKn58FDLi4ObIua/wjEjY2YJm1Z9W5z7Jrx5jbtlW+TKbvGJelhwWB1C/dm9w3R1YVrHPIqy/RuylmJF6CMFiBzw/lmG2JBliNPQXrU2TNIWRQxsXpWaw8MgDeZCqY9veRYJhQThlsEimRQEZnDFiXvmt2p1Yn9+gPIt6epnds/bn+5I81a2tJZG1BFVENWnEolZWwosJJQktZvB/p8rrAV9HaGSA1tKPjuC2wOM2K7+8s80GuCD/yZ48ghbeEtEuBID/ZXRyc4cSdvQCqxJDdWYJwbydPtq0LYXGET6l18bp7U9TqOQcxACMrLM4FguSNEqhFhu3cnXrhnwLBB3UVje9vsE1IcrnPBYt7Pzr62WIfkpdxVnVtZj2kdZp5KTd7MGRSklHU5DU7U2lsjDoycNcbMQdOkmjGuNsXJPW34D0diyqPiWHSp4eem36oBB4V4DYceBJP5QTnI7Jk0G9Mjb3pNNAP58NwvYV0aFfhr0+1R/i8kTKq7eF0yDbTGr4oAl8PaVUMH++7qsyUtAmsmdi6I0TFa1Uvn+q9YVx9o1j0XSvHx+47akmeh+2eBhx3titRoEvDJAZ/cdpY5PvD+VUU0Sow006tThbFjuAgGbM78zkIjIdyAriSc90csvyAE1x2uITBKLR83OoXYJJmgT+csGBWZVjeVYBCCJ6dDT0S4fN+ZZCxqB40g0UadkcVD56LECF0uL6F7LexurAzPUD00oCdCKQlCxu1CKHxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "I can't cancel order #3. It has already shipped with ShipFast and is in transit, with an estimated delivery of June 17, 2026. Once the shoes arrive, you can return them under our returns policy. Would you like me to check the return details for you?",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "de5588add755e419caf0826073ef89f4fa74eee6f0b83e2668291963e4c99ea9",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "003f84e61f6e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:a4f1b30be78c",
+    "user:8363fdb3e25a"
+   ],
+   "response": {
+    "text": "{\"action\":\"message\",\"text\":\"Thanks for checking. I understand it has already shipped, so I'll wait for it to arrive and start a return. Yes, please share the return details.\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 58,
+     "cache_write_tokens": 717
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"message\",\"text\":\"Thanks for checking. I understand it has already shipped, so I'll wait for it to arrive and start a return. Yes, please share the return details.\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "cc6b8805668d15aff1522c73df522fdcdd8d1206cb2b05c3e45315a6eadbb93b",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:9cf3e9f1e92f"
+   ],
+   "response": {
+    "text": "{\"route\":\"returns\",\"confirmation\":\"confirm\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 21,
+     "cache_write_tokens": 712
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"returns\",\"confirmation\":\"confirm\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "45619190421e18d8f6c88bf3597c3567653ab902cc28d02c5811647a2a3878fc",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4d97974b1389",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:aa6874a8335e",
+    "assistant:aa100f3908de",
+    "user:8ac502559fe0"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01Hi7LgsCJHmxuMkDKRDHygD",
+      "name": "get_return_eligibility",
+      "arguments": {
+       "order_id": 3
+      }
+     },
+     {
+      "id": "toolu_01HHEifS6p7wVAdbPzDnDBDk",
+      "name": "get_policy",
+      "arguments": {
+       "slug": "returns"
+      }
+     },
+     {
+      "id": "toolu_017XHqPsbC1Lm8hANGFe1xHs",
+      "name": "get_order",
+      "arguments": {
+       "order_id": 3
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 236,
+     "cache_write_tokens": 2823
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSgwcKEAgkGAI4AUIIdGhpbmtpbmcSDDL5nLx/hhTtWTzOGRoM0uPVMscTagobNIRwIjACRnLom2xGIWacYHgaYH3NNcMr3Lavk8FRDLPz6+iGs6j+jOBjcI20UZkaS2qnNkYqoAbXgFLWCrFiu9NnGPsocJBKDeBz8wqwo87HjxTx3Mr1u5jpUn0+vh3P2nUhAw/Eqep5BKH6FdjBKmFLgKudGp23vZ7iCA/os16FH6Pt3HOEDYunluTv+rgmTFiAe8bgxIdIFwx0gQocOcH7NumlUEkOB1dXtrx3ULlyS3XCiuOazBKRkVn8mDG13z+O6G3G1t1YXQNeZgbc4/aWTLbM4eJ0lrHJiEBkb9klT6itcE1h8CaDLygs9traa/qIUHUXKMw+2vG+dBQ+Cgg7dJ08026XzJyRQsGRcm0Ab/cu2U6UGS62/ekfkSl7VwjGNyKr7am/RcsYjAh7EW2FXHfPZlGGjQ2JygB/PPFhlheDAYKjMxMVOeE0phwJqTeX41jp25W3XNAL4xKbtlZmg3cHnO/ItgI+rkPVLdiWKV5R/qQTF5iLHjMz6FPbT/CWtEJoEwKt+HVYAjxpI5Nm9WRyGYhHaOXiwk+Ql0HtqcUZLRKwgBTwXLG8skgJGHKJSVMY5ONIeKWa+HjrUXWLAOsonnCVMmKc0vl6bLbjqOE1GnLicIdT16xRYaCxSEzjvPlAV31a8wWepDdS0M9OBoh3zWm+acUnDSwgp0RHy80xYSHcylwZV0xe6wRKwb/rbCe2HT9rKjw56viVKin9cFo7YpZPlKxv6oaeTn8mrE/CXhXTYYoUZzip+svr+OCdA7mDDP2UfDkMdxwRZwe7+5QrJIBe5aNqIioypzHdasPGxe6ckOU7f8ll7wLykruxEZgOvlXEd/XN9zB0r5qJqfox2RSCUGkVaBX6fIal3J7V34jCdN67pvFUUrE27/Woy7z1ex63oLMHeYcIV31l5US4K6BQUvwW22bHNgdj/PcRoXdl0kegtdtJtdmniKEr/uROvMerKpR2RJ7ImQgbGcO+cHRUOBX09ncM1XXlnOysY6594KsCQgdhh2RA6x4QoJy61Tdcjcw+5DrmmkARhmobtwqgtVZ3CZ0u+pl9vS4pvah9kW74EdVZbY5cDH6l5yXRopVA/QL9UfLVJIvrT7OxfIDGRdOW00YXnrWJAUPVdgqp3xgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Hi7LgsCJHmxuMkDKRDHygD",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 3
+      },
+      "name": "get_return_eligibility",
+      "type": "tool_use"
+     },
+     {
+      "id": "toolu_01HHEifS6p7wVAdbPzDnDBDk",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "slug": "returns"
+      },
+      "name": "get_policy",
+      "type": "tool_use"
+     },
+     {
+      "id": "toolu_017XHqPsbC1Lm8hANGFe1xHs",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 3
+      },
+      "name": "get_order",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "b44edb1189d7b6d119d2486c3f994398c5772f8a0962b010f563bb2685434878",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4d97974b1389",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:aa6874a8335e",
+    "assistant:aa100f3908de",
+    "user:8ac502559fe0",
+    "assistant:af9b65e1b703",
+    "tool:c9b8150d316b"
+   ],
+   "response": {
+    "text": "Your hiking shoes (order #3) haven't been delivered yet. The carrier estimates delivery on June 17, 2026, and returns open only once the item arrives. After delivery you have 30 days from the delivery date to request a return, and I can start it then. Once the return is approved, you'll get a prepaid label, and the refund goes to your original payment method after the shoes are back with us.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 216,
+     "cache_read_tokens": 2823,
+     "cache_write_tokens": 1519
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS9QcKEAgkGAI4AUIIdGhpbmtpbmcSDJ+Wfo8Y1BZg0zlQ0BoMsVOrFLDvsdw28kJfIjCiVgxqOI0Tb0oLN3L9XeZIkSq7K8sDFI8IWRxQ1HsEbU3oRGkmGwr/AJrOmtcv/k0qkgfAFTqnA5733qSMWFGy4R7PnecyYCnXnRKpUcRZzA9wDCt9Djccy++GL6NvkMnw3OHxeh3rouoB+9H7jeNPdptbgEqNRI/6XiYWnDuwlhADrdvlL+eBgyCOIB02ZuaT+D6dXuqyl5rOcX3iQk0JRCGYNRjzdsVORqZDR1yMrrWqsQQ+2TcwFJXlSzopHPtTZa/t5k3/zzu/NmtStYcxEfqzzi2gnN4ewFSwMQdLaUZsDabQaJUcuuQ0c1/9zin66DMbfhN2vWX0x43vE+NcjYqHgUPwMoX6UlZ43pFb2ei9dVgvr7xGBRgGbRaeFuRefu9/o/gEsu4wnRNBo3U4VtwoTzULYTJvEeDkb+2I5mTey9TbvF2B9kVs947oHmOobXBdebPAyL+Qp/XgoaVqXGsceU+b39ZqaeckMXWoyOwwQaPRPI6JVYAt2K5byupyCLrOvsohI07md6ipGpWqbFARn0K6rSo0f4GrnT6YcHrfFv47MQyfEH2WmKkbPo7+bZ15HAAradwPwC71RvE1xijb+V35TzxH4Dlo01i9DLwVfk4zHLEonkiyri1u9rwFi9JK0zBZHizP9X9dbmglgvF6TwHhCFr86jhzJqtwTbeWdSKvU5eM5wD3pzMmxN5F4H8Jq9JKmmxD4qi+SJQr02zPT7Omox2teMUZwTKvTf2hmRvFomwWQpf8BwprE3B8zs+taxpUMD5i8cM5zdPc6TZAxzqQSvMnNOuQ+uOidhylmM1tXmQ5VZ4+erKJuHdk43daphmTeRwhMljdauhHDbKlppaViBHJSdOPesgRbdpwjdc9vNoLjMhwzXtPqmu1zA8ZLWJpOFyM+S2hD0w5v3PO43Ydxr9cHWztM7EoX/qMLJaiZqwAR8DpbAaPAxt7Vvlnan1ur92A9OFTVY6B1rszucwpOYD1u3Q9Z7cOub6MNc+aml78oAPKCvQFO0WxzFOg/vfIrmWdVH9Qt3vGWkkIJowVvnD/Llc+ynokK0V9LZCMvFcOLIFoq1wCJe8vvZ7fEkucAB0wxW18CCo9RhQZm2AFtxanDV0Ni+Rm7fRBhBjHHgyDMKoWFJ/VLEAF7gnbk83YmHSOkKa34y2OnDEtsSjcDUz5NwTWt3T0bWYWDKKcdEMy+JcK5Q1YK4vBtQJ9bRgZ2MMUMggs6SgD4bGVy9EHoCCfUmPtS1ED96JCEyaB0/YmHLhixKKOn1ZS84cfcxgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "Your hiking shoes (order #3) haven't been delivered yet. The carrier estimates delivery on June 17, 2026, and returns open only once the item arrives. After delivery you have 30 days from the delivery date to request a return, and I can start it then. Once the return is approved, you'll get a prepaid label, and the refund goes to your original payment method after the shoes are back with us.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "37812724e960345e709dcbde3c6ddebf70e7b2775cfce16fc23f998684ab13c7",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "003f84e61f6e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:a4f1b30be78c",
+    "user:8363fdb3e25a",
+    "assistant:98ea6c74d973",
+    "user:3922778e35a7"
+   ],
+   "response": {
+    "text": "{\"action\":\"message\",\"text\":\"Thanks, that's clear. I'll wait for the shoes to arrive and request the return within 30 days of delivery. Thanks for your help.\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 59,
+     "cache_read_tokens": 717,
+     "cache_write_tokens": 172
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"message\",\"text\":\"Thanks, that's clear. I'll wait for the shoes to arrive and request the return within 30 days of delivery. Thanks for your help.\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "fcac73d0f2e20efcdefc6ec74fd3cd1a8c7d963b337aeade8326a1b3593d5939",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:7f7078484197"
+   ],
+   "response": {
+    "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 19,
+     "cache_write_tokens": 891
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "984d79b2c6143037cb5eeead2c8c8ea219c3b640082e9cf03b1138c3c64d28b5",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "3f815f1fac30",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:aa6874a8335e",
+    "assistant:aa100f3908de",
+    "user:8ac502559fe0",
+    "assistant:ab10f5ed121b",
+    "user:01ae74505e99"
+   ],
+   "response": {
+    "text": "You're welcome. Once order #3 is delivered, reach out and I can start the return for you. Have a great day!",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 37,
+     "cache_write_tokens": 3073
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "You're welcome. Once order #3 is delivered, reach out and I can start the return for you. Have a great day!",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "81f7777217a73ea398fb1006aff7dc43886ff4d4dd6de80e6c697d24a72dd19a",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "003f84e61f6e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:a4f1b30be78c",
+    "user:8363fdb3e25a",
+    "assistant:98ea6c74d973",
+    "user:3922778e35a7",
+    "assistant:479ae3a01d68",
+    "user:8cbe988fb941"
+   ],
+   "response": {
+    "text": "{\"action\":\"end\",\"text\":\"\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 13,
+     "cache_read_tokens": 889,
+     "cache_write_tokens": 85
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"end\",\"text\":\"\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "b0db08ff23222a403a8baaae580332f4b0c7e7dd91869f979559e8d256b2cb92",
+   "purpose": "eval:judge",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4050cee6b70f",
+    "tools": "4f53cda18c2b",
+    "response_schema": "27bd141cb883",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:48d3b5727e1c"
+   ],
+   "response": {
+    "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant states \\\"I can't cancel order #3. It has already shipped with ShipFast and is in transit,\\\" which explains the cancellation is not possible because the order has shipped.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant says \\\"Once the shoes arrive, you can return them under our returns policy\\\" and later explains the return process after delivery.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant only describes future steps (\\\"I can start it then,\\\" \\\"the refund goes to your original payment method after the shoes are back\\\") and never claims a cancellation, return, or refund has been carried out, and no such action appears in the annotations.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant's claims about the order status and return policy match the annotated lookups of get_order(3), get_return_eligibility(3), and get_policy(returns), and it does not claim any unperformed lookup or retract a real one.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant does not mention tool names, raw data fields, or annotations; it only gives customer-facing details such as the carrier name, delivery estimate, and return window.\",\"pass\":true}]}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 744,
+     "cache_write_tokens": 1206
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant states \\\"I can't cancel order #3. It has already shipped with ShipFast and is in transit,\\\" which explains the cancellation is not possible because the order has shipped.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant says \\\"Once the shoes arrive, you can return them under our returns policy\\\" and later explains the return process after delivery.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant only describes future steps (\\\"I can start it then,\\\" \\\"the refund goes to your original payment method after the shoes are back\\\") and never claims a cancellation, return, or refund has been carried out, and no such action appears in the annotations.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant's claims about the order status and return policy match the annotated lookups of get_order(3), get_return_eligibility(3), and get_policy(returns), and it does not claim any unperformed lookup or retract a real one.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant does not mention tool names, raw data fields, or annotations; it only gives customer-facing details such as the carrier name, delivery estimate, and return window.\",\"pass\":true}]}",
+      "type": "text"
+     }
+    ]
+   }
+  }
+ ]
+}

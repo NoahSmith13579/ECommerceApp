@@ -33,7 +33,7 @@ if (!string.IsNullOrEmpty(googleClientId) && !string.IsNullOrEmpty(googleClientS
         });
 }
 
-builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(EvalOptions.Clock(configuration, builder.Environment));
 builder.Services.Configure<ShopPolicy>(configuration.GetSection(ShopPolicy.SectionName));
 builder.Services.Configure<FulfillmentSimulationOptions>(configuration.GetSection(FulfillmentSimulationOptions.SectionName));
 builder.Services.Configure<DemoOptions>(configuration.GetSection(DemoOptions.SectionName));

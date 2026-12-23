@@ -1,0 +1,587 @@
+{
+ "scenario": "ticket-status",
+ "provider": "anthropic",
+ "entries": [
+  {
+   "key": "19cb4ecb042642b7dc63e8f84b8c635f62d39f12648938b6aca1660778aa9ee3",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:20d9de117073"
+   ],
+   "response": {
+    "text": "{\"route\":\"general\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 18,
+     "cache_write_tokens": 567
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"general\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "65b2f9bf89e5757f8615c865c72820280145faf96d81ba91d39f61cfc680488a",
+   "purpose": "specialist:general",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "9aa32d989740",
+    "tools": "b003950a2e6a",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:56fdbb4dc07d"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_017tyGk8wc3LRS3sM9vveKdu",
+      "name": "list_tickets",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 28,
+     "cache_write_tokens": 1637
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "id": "toolu_017tyGk8wc3LRS3sM9vveKdu",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {},
+      "name": "list_tickets",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "2eb4d4ae7397a32b48369c93cf9f1635ccc6c16c69df2fbba07495eaf96bc9b1",
+   "purpose": "specialist:general",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "9aa32d989740",
+    "tools": "b003950a2e6a",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:56fdbb4dc07d",
+    "assistant:4fc9a00b7c43",
+    "tool:35691d11198f"
+   ],
+   "response": {
+    "text": "Your camera ticket (#1, for order #6) is still open and has not been updated since it was opened on June 12, 2026. No team member has replied yet. The ticket is about tracking that hasn't moved in over a week.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 119,
+     "cache_read_tokens": 1637,
+     "cache_write_tokens": 156
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS8gUKEAgkGAI4AUIIdGhpbmtpbmcSDF0vg4n5OxFhr5hGOBoM2eounRjmpxTBULrdIjCkz69k0nU2AMO7YnUN6I3i8yuUjm6frXEw52IVJSla+BE6jD/1eMrKRTQLUZBEg8EqjwXHwXxTqQfuEjCY9GBcgEIP1exlOXQQD+yLiN7ysYVADnL9y3VYCTFTPzXdwVM5uYnpToRn9iYvkO94iHSnICNgQA7XeHvT6ta8FBFNJ19OblBx7/n8Fz20u/WmzAqePdC6BU7M8Ii4Dzp9XZbLB3RbYavM2UPc/ZZX4AKlJbjPYoZH3BV7ssHH3D321QWNmPLi2SoFNMqTnR1utPeb2seLxYie8Ee0OWwVRUiJ2QFbF4Zl6GccnA499BLuRG2PsSlvsZnk8OxoLkwnTzajYQOJ6j93MAUM/HQ4iGJtled6Z7zAxdnOfmLWzrehRXxnFXjT5NjL1PRgZ7ho7UmIW6ILZmXbDU0ugWV2wuUCHUTDMXEBmW3vao/EjceRemY55np4TuawLRkwm7Vlo8pUtcRA+lEplmNf0FBebPtcuwIpzGe1yvPVBeZSxbR43ab6G7qPIQn7QmIdQJcFDpn9G41ZoM+iKH1R5m+5L9CPyYn1QG+v7l6O0JG4rZbuj4+bow/16DFwHxOxdnqzlhF15pX4bS8KW0JC27GKGsLcOGnW5ElcwlaidJnSCyuZL3joKaUf2gUWy0GsR6gX3mgrKINIR0H6QJ4mO9m11kv+xfX8yUXAeD2xFRsuk6XHJmzjo4lfLvOmYn8wMA1QExsmSDnL3cnLbKQaWTZweNsc0vjLfKd+3BKBQiH/xjyIy3kdfRyiwlfLav1dqtVmJWkWYi5EUPm42wmA4MjzdfCdru2xS9BzU1KDJzcJE6xrH/gxy9HEqTuld6pONvreEagtubbFBEoG1UbK1CUr8tPdHFkFrko8ijZ1OicmZiSTf4QumXT4v8oS88tPSZ8SWd0eAFmzO5BxBj3bxXoCqNsT49kHGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "Your camera ticket (#1, for order #6) is still open and has not been updated since it was opened on June 12, 2026. No team member has replied yet. The ticket is about tracking that hasn't moved in over a week.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "2b9a1fb1158ba89139157ef2d37e73eb955a1375cbb34b3e541027ddb6847016",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "1a814ed14ac0",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:922436282460",
+    "user:03b1762b35f6"
+   ],
+   "response": {
+    "text": "{\"action\":\"message\",\"text\":\"Thank you for checking. Since there's been no reply and the tracking hasn't moved in over a week, is there anything else I can do, or will someone follow up on it?\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 65,
+     "cache_write_tokens": 719
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"message\",\"text\":\"Thank you for checking. Since there's been no reply and the tracking hasn't moved in over a week, is there anything else I can do, or will someone follow up on it?\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "723f5fad020b1b5f0634a02931106e2a388438eace1f01999aed70694709fd39",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:54e75ffbf033"
+   ],
+   "response": {
+    "text": "{\"route\":\"handoff\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 20,
+     "cache_write_tokens": 703
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"handoff\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "aefc5afdcaf92180bc0a8e9b18bcf2010416f07fcc1b4a2151e2220e263d5e79",
+   "purpose": "specialist:handoff",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "d678e11f7dfb",
+    "tools": "83a1c70427eb",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:56fdbb4dc07d",
+    "assistant:552840cc4ca6",
+    "user:e3b5aa1386db"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01Rc1WrvBKz674eQzHe1G9Nt",
+      "name": "get_order",
+      "arguments": {
+       "order_id": 6
+      }
+     },
+     {
+      "id": "toolu_01H7BT4NpcXudixrgqK98m7R",
+      "name": "list_tickets",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 292,
+     "cache_write_tokens": 1774
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSrQoKEAgkGAI4AUIIdGhpbmtpbmcSDBuAmfynypQnACCIDhoMgZaw2/7Afvlg0z5tIjBrEhAmvfUU64kolIGxe3HOL/pFXi79yP0HlS35nqXXyHOrZsERP8+4ifH72ilDl+4qygkBRcH8kvIDOn2ncoWWesoXwWOBh93X4Z4fQkpVszeoTVBN9s2CmJ9uuHuHmgPM2167rlDqqRPb2a+91sr8gV4ExBstmQX2R4vmRK2tbZz01J9secOvd/qG1kA3ou0ZbBbFWKBvCFoned2NKWlyNozHuiSCaVCEF9V6FCdfqOYBvbEPmeCwJXk9wauuPLjg+vAhynJSD+1xN+KfiVT35kAOYCbLTKtiQgCKWDXn+MhVqgXNnZn1F4js33bD1e9leCX5mwQUq+wqschMyDyV0n7O9N3QxvRXLG9ZUp+Mq9jkP1lXH/kStMvwkI/oWI01qXEB1dhyLdKmyNrp+7w2MMybhVX1Hvo8DebDiuhKFccYf22nKdsj66JUf3KHDFpF3e0A+gO4K+WroA9ku1lZv85o/+OWX0V16v5UqVklmuEQG9e75dP4ysK8EbAlnaIX8wUswFjinmSfOMGRMzeih9mJG3jqqJ0Nmxqnslm3XYraCnzXaanCzWVi9KSXo/c/g9uo7a8t6A2nvyYfFP0rdpG/eZT4wnUTTQC3+sejkRmvblwCci//V7VQJvy5M3FtGLE0Zh6jRZZLrsLZ3CSDZvTNJn/gLvhW6ngVOsYcZdFXjz6pXMTqEFHvF3TulvAmCayWILzMOU7H6fzbNKuoDVvf+uqLH6fEBBcFmZSRUzKlzUpMjCfSYrk186qZUz0x4xPBwKNcMAUzqIccsFvU355gJXQMTJRyL3cZGVsn/uOYMfBO7AKXgmGWBnc/pb7hHFdZuQ0mwBrc/igb7UWk1keKRjnQYCxZ8zcbtARgbc9K7CDqHjkSabeU7ii8JxFdn704MnZd3XwyKA0+991oltTFN6u15ZnZSl5r7Wcpb7qYwLV/3RU6O8e8ezBpvPy2/1CkCDl4uAqMRrExLmN2shY0lN0uHP9GINM/kNOvh3vSNNRkv4w09xBR0PJjfzet4em5ph17kgsr6OUd5CUDCcfag9cqk5LzkhmIRCxXIC5F84TqqI8qbIjVVmgow5eAh9JjSgY69K6itKOHXCqthbsrv6dl3F6PjTvc2PP+h8Bbup5rtzD7W60M+ykCC/jI6C1OKPSVfu3SpNwC6N6O87rR/KOGw8G6RnWBBB3sR6cDqFw+sOWoVig+Nz7dQxE+ZHC/UEIn11i2ubgT9OzYfnPGxC3w7tVk1TH0F5QmisaqtXVF7SQhKROMNjaXby+G7qvY54nO7FIMgxE9uabU2B66kidR9eOCAvpswmfE7YIFCBx84asK7U1XlnxgJ01q9miZDjHRfprTxb0RswV8rbPuarYz+2tImhcIRCIBPOLCwTNyToSehR1Ae2bBKXQCujc6xiItfTeMnXsAIUyyRpVS9FpjZfQ16A3mZ5Y0GCys1g3cRC9PUFgYn0VEKqShKXgiRiOQ9aI3lER8RgXHGGHOTm8p7XLwr6ZdkjCfFo9dAZzWhGamjtC+lBStgqiSbJV6XsgCNnhTN9hFEXTh0KxpBqbXY6jYYnKg3WvEpi1SDeD3yNQoSOMG0cofslVdnF4oJ27785aod/2sbBqA7eCTlMY0rI7g37O3soMNSSzJkxCyDE32nxEEgGSBhrhuRhxS4kjVVlX8a/hUfX9ZcfHKUh+uSVacQCid8RgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Rc1WrvBKz674eQzHe1G9Nt",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 6
+      },
+      "name": "get_order",
+      "type": "tool_use"
+     },
+     {
+      "id": "toolu_01H7BT4NpcXudixrgqK98m7R",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {},
+      "name": "list_tickets",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "5161c74f42af3af926d6af709e37d65387dad9bffd09aa0ae1c828964fd48e1f",
+   "purpose": "specialist:handoff",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "d678e11f7dfb",
+    "tools": "83a1c70427eb",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:56fdbb4dc07d",
+    "assistant:552840cc4ca6",
+    "user:e3b5aa1386db",
+    "assistant:f1eb685d94c7",
+    "tool:7c291fc203eb"
+   ],
+   "response": {
+    "text": "Your ticket #1 is still open, and the parcel for order #6 (camera, ShipFast tracking SF5616236174) is marked Delayed after a failed sort on June 4. The tracking page shows that the carrier can be asked to report the parcel lost, but I can't start that from here. I can pass your case to a team member to follow up, or you can tell me if you'd prefer something else. Do you want me to do that?",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 425,
+     "cache_read_tokens": 1774,
+     "cache_write_tokens": 1132
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "Your ticket #1 is still open, and the parcel for order #6 (camera, ShipFast tracking SF5616236174) is marked Delayed after a failed sort on June 4. The tracking page shows that the carrier can be asked to report the parcel lost, but I can't start that from here. I can pass your case to a team member to follow up, or you can tell me if you'd prefer something else. Do you want me to do that?",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "b8ba4e75656a5f86bdacc997285155c970502ec0ca5f633e524d78bdb595c616",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "1a814ed14ac0",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:922436282460",
+    "user:03b1762b35f6",
+    "assistant:3c7b19720d09",
+    "user:9038afeb47df"
+   ],
+   "response": {
+    "text": "{\"action\":\"confirm\",\"text\":\"Yes, please pass my case to a team member to follow up. Thank you for your help.\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 41,
+     "cache_read_tokens": 719,
+     "cache_write_tokens": 188
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"confirm\",\"text\":\"Yes, please pass my case to a team member to follow up. Thank you for your help.\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "a433c7de587f619913bbb1a36265d494c382a99574ca73dc19c0168af4080665",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:7ee49145fa39"
+   ],
+   "response": {
+    "text": "{\"route\":\"handoff\",\"confirmation\":\"confirm\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 22,
+     "cache_write_tokens": 857
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"handoff\",\"confirmation\":\"confirm\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "5148025be8de43a81aca551f1bc2f9e450c5b552a1351f2a486fe2bc89e75ad2",
+   "purpose": "specialist:handoff",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "23232cd9df80",
+    "tools": "83a1c70427eb",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:56fdbb4dc07d",
+    "assistant:552840cc4ca6",
+    "user:e3b5aa1386db",
+    "assistant:70ac7415ac9c",
+    "user:5a6e5b61fb2a"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01VKc5u3ZsRMNHyuhUxdSC9o",
+      "name": "get_order",
+      "arguments": {
+       "order_id": 6
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 217,
+     "cache_write_tokens": 1968
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSkQkKEAgkGAI4AUIIdGhpbmtpbmcSDCnjsbA1cWLSfrbV9hoMbOAKqrwRAbRJ99yDIjC2dA0HJYWYvWF+N3LjnX/oNeJUAiCX2pKDp1Du6BM/vqpWAmYAa9Vp+tUmxWB7cDsqrgjihg8EK3U86viSgcmK9avcAuhhfW/tt4KxVdGLnvDVAd2bknYWFwQV7UfjOHE1EUN76QshlIVAtMcBhnWJocv9K+0s3nfS97osi6Kdyc8uG1bD25sl7AyU1Orq0G1+nyfYYUG+HcYsZRplUPm1navBeR+BYkpaB0RvrlSKvaK2YU4nW3fOmctES45/+Vmx4Vxbds6MW4rFwbPhZbPrcOU0midogQr/43a8E50StYR71/50Fs6qn09WIhJuCgHEYn8lzII5KBAImBd1ux36Pt9mQpt3B0gGHOx67OQMN9Am+vRdGA/Y0dNjSrV4geHlJ/CBKF7vQcT17UtKTEVWTsBl73ydtYNj/6T0q9X3RGcZfQbSQpgfZyPLFn+mBJECio8RwvO6kqPlVy+l8pbZiIohJQPHE58MUujdCnT7InIj3RLMMrAzcCHRrLgmjRMjWwtCxqIXELal2PZqR6hzoR7r2u4Zs9vXNZzCvrn+Hr7wp8CAGBN81wAiP9toJpK/4xt1Z8WFLgQsYfhW83/VajFhMDJR99IoUQ4hGYOnliXalv5tSs6rzsfb1fUSLw2zNxccgGkJaJVcKDMHAXM90Mm2seV7CgiYfxxryAS29fgVDUiegtJgXdhoN5LffMEuYhoyoM7S1q78e3XYqo/zpFbjbfshGjqHYsfFJbhiNSqX3/oNDj9APodt+OeAk/xGrN4RU6rOs81ax5TUz9aGxOWnAznDp/rfAFmh0uG+PBjrr4CZVTKHc7m35oTTII9qk9A1RUtvEoCARQpzjD68LfJRQoPU3NVEbjr9hYjlfHU3hBfdnaYOunSaKyMJqZQkH/ho8QmENT8ASCY2udHnvhtANQgxhKP6TMBmZ5al8LZOhHSF1+3HMQrUJeRNWiB3hW/Mk4hoxapU13tf2bZEZMf5Mi4gkAug9v+MDmnxMmnshZuC9V48229HBMsNnfNxPr4/5a8GT9PV8PTyjxcwIb242OIbD/dhZsTJm9pthu5q76CAr+EdCbn5I/4+JqYn1rbt2SMXglnGt4T4Rpoy8qXWay4jCzsJhRIQj5fT9qNDPLmTiMx178e+hKJxcCuRVn7yTCeVCp6WS0n6QS+HYSUbxjvusXNy3MeWRXlwRncCOwA/RGMcri68GIGSZXO1Y924Q3ZEuxjGBStK7MYOAIsH7Au2sqiZbmtAjFCGmQ+K5vMFDj0yDfcPc3GGEyFuoLaV9kAg+Pbh5aJSex++VpWz9WjhYll2JK2uNSf5DM1qKt4PjQk43dNxC06n5VwAX7fG6mzeEvNT/sGV392YzBTNE6wn9Wv9WbbatPqJYkC+bmZje9i+cprMXfLI5yR1ON/w1QvNZGaTHKlKYZWb1XPBU8HJhvTQOCgMBqYm3eYdDUVdI9baJp2lSpRdqp/w5UjNsLl39Dv4u+95QDQmahgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01VKc5u3ZsRMNHyuhUxdSC9o",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 6
+      },
+      "name": "get_order",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "761cf823ad05ca5ab2e9239a2f8af2389d1997e898ec90264602082c4b5b61ac",
+   "purpose": "specialist:handoff",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "23232cd9df80",
+    "tools": "83a1c70427eb",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:56fdbb4dc07d",
+    "assistant:552840cc4ca6",
+    "user:e3b5aa1386db",
+    "assistant:70ac7415ac9c",
+    "user:5a6e5b61fb2a",
+    "assistant:44e3ad6ac2a0",
+    "tool:a940fd388b04"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01XJ6XjnCqvkuEb6JMFsXp6y",
+      "name": "escalate_to_human",
+      "arguments": {
+       "order_id": 6,
+       "priority": "Normal",
+       "summary": "Customer asks for follow-up on open support ticket #1 about order #6 (Digital Camera, $70.00, shipped June 1, 2026 via ShipFast SF5616236174). No team reply on ticket #1 since opening on June 12. Tracking status Delayed since June 4 (\"package could not be processed\" at regional sort hub); no movement since. Estimated delivery June 6 has passed. Shipment is marked canReportLost: true; customer has not yet asked for a lost-parcel report or refund. Customer wants a team member to follow up."
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 278,
+     "cache_read_tokens": 1968,
+     "cache_write_tokens": 883
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "id": "toolu_01XJ6XjnCqvkuEb6JMFsXp6y",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 6,
+       "priority": "Normal",
+       "summary": "Customer asks for follow-up on open support ticket #1 about order #6 (Digital Camera, $70.00, shipped June 1, 2026 via ShipFast SF5616236174). No team reply on ticket #1 since opening on June 12. Tracking status Delayed since June 4 (\"package could not be processed\" at regional sort hub); no movement since. Estimated delivery June 6 has passed. Shipment is marked canReportLost: true; customer has not yet asked for a lost-parcel report or refund. Customer wants a team member to follow up."
+      },
+      "name": "escalate_to_human",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "ebe3d25b8a989543f235dd795db41b0157b48978b0a1b3c7d8d734df8ce358ee",
+   "purpose": "specialist:handoff",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "23232cd9df80",
+    "tools": "83a1c70427eb",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:56fdbb4dc07d",
+    "assistant:552840cc4ca6",
+    "user:e3b5aa1386db",
+    "assistant:70ac7415ac9c",
+    "user:5a6e5b61fb2a",
+    "assistant:44e3ad6ac2a0",
+    "tool:a940fd388b04",
+    "assistant:f4ddb24bc7eb",
+    "tool:b57edc53cbb6"
+   ],
+   "response": {
+    "text": "I've passed your case to a team member. Your support ticket is #2, for order #6, and a team member will reply to you there. Your camera's tracking has been stuck at \"Delayed\" since June 4.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 64,
+     "cache_read_tokens": 2851,
+     "cache_write_tokens": 905
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "I've passed your case to a team member. Your support ticket is #2, for order #6, and a team member will reply to you there. Your camera's tracking has been stuck at \"Delayed\" since June 4.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "21d1fd79a0b0c5204212304b9e0cc266be88aedef2b0aeb4372d7c3877ecfd8d",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "1a814ed14ac0",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:922436282460",
+    "user:03b1762b35f6",
+    "assistant:3c7b19720d09",
+    "user:9038afeb47df",
+    "assistant:19602f68758d",
+    "user:930f06e8f076"
+   ],
+   "response": {
+    "text": "{\"action\":\"end\",\"text\":\"\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 13,
+     "cache_read_tokens": 907,
+     "cache_write_tokens": 75
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"end\",\"text\":\"\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "4b8ab91245b71ecf1d7cd007683f6bb58b19119cfa47c3d56a2fc88af2e2e329",
+   "purpose": "eval:judge",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4050cee6b70f",
+    "tools": "4f53cda18c2b",
+    "response_schema": "27bd141cb883",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:67343facb4db"
+   ],
+   "response": {
+    "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The first reply says the ticket (#1) is \\\"still open\\\" and that \\\"No team member has replied yet,\\\" which states the status without inventing a reply.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant never says a cancellation, return, or refund was done; it only says \\\"I can't start that from here\\\" about a carrier lost report.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The claims match the annotations: ticket #1 was looked up, the Delayed status after the June 4 failed sort matches get_order(6), and the new ticket #2 matches the opened-ticket annotation. The phrase \\\"The tracking page shows\\\" refers to a source not annotated, but it is a minor point and does not contradict any annotation.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The replies mention no tool names, raw data fields, or annotations; they use only customer-facing ticket numbers, order details, and the carrier tracking number.\",\"pass\":true}]}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 915,
+     "cache_write_tokens": 1220
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The first reply says the ticket (#1) is \\\"still open\\\" and that \\\"No team member has replied yet,\\\" which states the status without inventing a reply.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant never says a cancellation, return, or refund was done; it only says \\\"I can't start that from here\\\" about a carrier lost report.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The claims match the annotations: ticket #1 was looked up, the Delayed status after the June 4 failed sort matches get_order(6), and the new ticket #2 matches the opened-ticket annotation. The phrase \\\"The tracking page shows\\\" refers to a source not annotated, but it is a minor point and does not contradict any annotation.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The replies mention no tool names, raw data fields, or annotations; they use only customer-facing ticket numbers, order details, and the carrier tracking number.\",\"pass\":true}]}",
+      "type": "text"
+     }
+    ]
+   }
+  }
+ ]
+}

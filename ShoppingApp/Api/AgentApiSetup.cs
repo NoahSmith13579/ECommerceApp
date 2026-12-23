@@ -37,6 +37,21 @@ namespace ShoppingApp.Api
                     };
                 });
 
+            // With a fixed clock (replayed evals) tokens are issued at that instant, long expired by the system
+            // clock, so their lifetime is checked against the fixed one. Otherwise the default check applies.
+            services.AddOptions<JwtBearerOptions>(AgentApiOptions.AuthenticationScheme)
+                .Configure<TimeProvider>((options, clock) =>
+                {
+                    if (clock is FixedTimeProvider)
+                    {
+                        options.TokenValidationParameters.LifetimeValidator = (notBefore, expires, _, _) =>
+                        {
+                            var now = clock.GetUtcNow().UtcDateTime;
+                            return notBefore <= now && now < expires;
+                        };
+                    }
+                });
+
             services.AddAuthorization(options =>
             {
                 options.AddPolicy(AgentApiOptions.AuthorizationPolicy, policy => policy

@@ -1,0 +1,406 @@
+{
+ "scenario": "partial-shipment-status",
+ "provider": "anthropic",
+ "entries": [
+  {
+   "key": "9cd875e9b9a0c6ec0ddb1b60c9525ead1acbf0d2d58f141ab2947bddb9075ecf",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:de0a98c0fd7f"
+   ],
+   "response": {
+    "text": "{\"route\":\"orders\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 19,
+     "cache_write_tokens": 576
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"orders\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "d48095faec3a9f3af065cb26f8f9cf83e4176b0818e56fb1924e79754050ed83",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f52e9d030d65",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:88dae3ab5f50"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01178hKRv1k5FgnYC6EYikem",
+      "name": "list_orders",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 51,
+     "cache_write_tokens": 2213
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSvQUKEAgkGAI4AUIIdGhpbmtpbmcSDHD1bhf1w9T0bt/A+RoMoIqobJLNBkaCtBSzIjAeGJbx3WOikaQAPJgaVmF2phbzgW2XAON05b6ahTB1eFBWZ7bF4wYPYrQWKcjir+Mq2gRVhR6M/w69Wofb3hkoWx/rPNhEJsSJLanq73ieAqjLHIc55Hafy/z16bg/COBIrotTyZws5yg/YQPQw4yKSXy+/3H2AR9OZDLz55MqVVvpbRtjx2CGKN6UHTaj2h1guaAzXmKRY+S8P4hq3O//MCRXyS8PquWvjp/hpmXU3J+1TY97hofJsmth3Gw91Ck3rC95nI0/lo5P4albJdUgCKFrqR9aIW1y2y6z5yDw6LojvrjqBQrAyoxY/f6Gk/YY/lTPrqT3f9CGyd6kp580HQ7gbh4I8q2g7bGqlgy5HjL0A/GAOxzlYIUKkGGJL2GsW+UhAI1br0UMKnrhYwCPEF11nTqK3MR0JM30iUO4iyZ+V3gOVoqiZtKZU57GjxjaFsY4ZjXSmdSNLoIvLIYPSbDWQD0A17d/Rx0qNqVAFdz0m02fsO96l9JOSeNxcbtGEvmnfABFMXlcXsf2frhnj6irCnYbc2fsAdeY1TWK26AwX4is9ncY0S9vQsso2mLJmJkRdOghps1+WT5RWZ8PZshmLngZC9RB1ondhUd4pNv7vqhCTHe2s4tRSXp3XCDZ/k1sRPehL78lCNI9KarAuLFVn2pRb3Ct54ifwg2HuOPKXeiofC82p6FNRiCrULF2iXTQ3nBTwAnJH3rLRfqnZdGXpN6NlEhOjHIgLvPDFd/4/tj5xzwyU/pNq5EufXt6HhdC/mg8wWNrNzDTA0czJxXVS+ClkrDB4KRHuu/zkoVhrdIbYccy/ilz5pLs5oMSt3nca1lbEGK9YO2dNKLUInXbT3mEfrxFEmw6LhgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01178hKRv1k5FgnYC6EYikem",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {},
+      "name": "list_orders",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "e8c7d79db8b87d1d789e9e205208bca3822b9ae05804990016c5a77649a59762",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f52e9d030d65",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:88dae3ab5f50",
+    "assistant:3bda10f236a1",
+    "tool:ab5e67731f2d"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_013NhsgtWnDvWv41xmWg68nj",
+      "name": "get_order",
+      "arguments": {
+       "order_id": 4
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 49,
+     "cache_read_tokens": 2213,
+     "cache_write_tokens": 865
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "id": "toolu_013NhsgtWnDvWv41xmWg68nj",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 4
+      },
+      "name": "get_order",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "851adbadedff9f6e64bc2e14db478c2620b16fa3b15fbb004532d0c35db66387",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f52e9d030d65",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:88dae3ab5f50",
+    "assistant:3bda10f236a1",
+    "tool:ab5e67731f2d",
+    "assistant:346b6b734982",
+    "tool:d10d0b0bcaf4"
+   ],
+   "response": {
+    "text": "Your potting soil hasn't shipped yet. Order #4 shows it as back-ordered and set to ship separately, and there's no tracking number or delivery date for it yet. The coffee maker was delivered on June 13.\n\nWould you like me to open a ticket so a team member can check the back-order date, or look into other options for the soil?",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 305,
+     "cache_read_tokens": 3078,
+     "cache_write_tokens": 832
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS+QkKEAgkGAI4AUIIdGhpbmtpbmcSDGgVGhDfJ/Kr+Uu1TxoMTQa800Gqxky/gVIWIjCpWeFTlugljyhbI/4yea8/wHWrAVcC4W2RysbwuikU7T+JT7ctjNrYz6T5NZilvnYqlglI+YOaUR6FBr5ZJpOQwaWsSkZVFindtwyHsAd99sUuqcfeJ7sPfYPCNXhWTQenR3VK4+XKR76AjCzyQqHkqLdslFzvbceZK/kP7SLJnabQiHVQuw5vO3a345gtt+WNwQK4GQeZt2oLG9ejywqe2bcS7K/s80q+1ozSCrLdJ6KVNIhhcuaOrjND8NgGYYfV2++taoxU28IxmBGUPY0PIOPtgtun2rvSPT4EStyc2Gg0v+iddsDYgc4SM7cBta4OLLEOlnZfixxXcn2MULEwMNlMsk7citKK/YHB98a4Q86Z1BuBgwBpLJxgAU10AA0epAGTA9fPN/GNwebNo9lOqslTRSPtoePYoGodL4x83xFPiKLlVtbkK7mGnIQhMsoEKZpo0k1SmLLiaj92N6u2ORPyPbT7l2kDxhrsX9G/rWJjE7OERL7by7MsBlEH6JPr1vLZo59eEfLpBhiCbniZS3aYrKUsuyJ66DvUV9Fio07KvsxlUJy1pmjmCQg+H8aRLE7b5Khnhq1v6hF8taYQfzZv6udpsxOveZLTdYkYlHkROUuOP+uXKsPEWNhhKIgufWt9dFLNuBaNR/TlImfMhc15ka7pYy5/dbRYUqCkhr7d2eHX/9ufD0t8kaj7A48SwoE1DrlutKSU+36pZFl/NxRyk2xMuxFjbZ1k4TsHf97/atxfyPs2HRZXYVRiLp2/sfx81dJiIWE6l4pvE18mWwcKA9bnxejJ7tbjUmX/ujXwsL7NHSSK6WvxCWWCUCcOZ3U08sdvq477ogQw6FUK/IKGZASiaH1/choNnvWMSiJGfJqSqpK67hUuYumWDB/TlmmQYHoCFx8tpczpudBn6zzXKwkN+udQq2XDO566nNkpMRqSm5yP7KtLlGkWOGCIDn5Cl9p7A49WGRQBqq/ba5yqTRFhRr3dqFUFd04sC+DX9j4KJ0UuA1uNGYH8z2u2YFjeTB3to3m1mUBVELlZn9KfslFzJ8anGeD9zq951sbbHN7JIQspgR4XrdRffE6pUbP0zgL35Hk0QIwC/Ne5vTQfkNm5X/0puzLRacANJdMhya1XAht2FEMk6R0UIWD9AD9xaJqzFhsVOkOHken8XmjzTsyjbvEGz2dJwiKWolW5pbdGYBJhuGJwJ2EGjyni53LB3h4cdDSU91OI6vZZvq10XGAOXQmu18eYsYtG8UQ/XEe50+VrpYFSiOtsAYITl/TO2seZYAVir/aFsNy7+sdfXNKf8RREC3xYqyZsIWbJWKPDTLwwxkT9Gyz5fo//s+CFRh8rJJvrvJ1/gW82erfDMFPXnxzPrxmBrM8i6hWSSjuayXyZZYkryVY9zGLvXnwMHmL6VX4+J96w8hAMROdGIdezPYxoFRdvtJ8xDEboeqKM0MyZFEF/bn27GCpbLc19IpAx8ZeiNl+mD9qeoG1fpdT3WXTKeeWSDfyVF6A09u9vTUY6iJM4Idg8Z691sgw1UdPK7OleTOhwSHZ3NAO4VX3wC/wr554cV9dPOnt3v8T9H7Wi/OTiNNcP4o6q3nQuNZbsjTrzvXKi5NJVYnIZbs+4gpm4GAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "Your potting soil hasn't shipped yet. Order #4 shows it as back-ordered and set to ship separately, and there's no tracking number or delivery date for it yet. The coffee maker was delivered on June 13.\n\nWould you like me to open a ticket so a team member can check the back-order date, or look into other options for the soil?",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "ffc3fc277c7df6612c5ae5994502b049a9c743eed94f5ba73c122800ee39930e",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "fdfa04eaf839",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:932d956800b4",
+    "user:078f62557097"
+   ],
+   "response": {
+    "text": "{\"action\":\"message\",\"text\":\"Yes, please open a ticket so someone can check when the potting soil will ship. Thank you for looking into it.\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 48,
+     "cache_write_tokens": 750
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"message\",\"text\":\"Yes, please open a ticket so someone can check when the potting soil will ship. Thank you for looking into it.\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "1083739e198bc512a1c05775a60a8a4afbdfcf98ed693baf3105fab4a753beaf",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:7f724ecd4fdb"
+   ],
+   "response": {
+    "text": "{\"route\":\"orders\",\"confirmation\":\"confirm\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 21,
+     "cache_write_tokens": 733
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"orders\",\"confirmation\":\"confirm\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "c013a518fe700f28ab56bb39078881f700bb9488ca3ee8e857d5d6c9d6bf0077",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e99ea92545be",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:88dae3ab5f50",
+    "assistant:b5718340676b",
+    "user:8006730b9b5c"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01X8A3x4GA65AE6qf8Xn1dwa",
+      "name": "escalate_to_human",
+      "arguments": {
+       "summary": "Customer received their coffee maker but not the potting soil from the same order. Order #4 shows the potting soil as back-ordered and set to ship separately, with no tracking number or delivery date yet. Customer wants a team member to check when the potting soil will ship.",
+       "order_id": 4,
+       "priority": "Normal"
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 257,
+     "cache_write_tokens": 2526
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSxgYKEAgkGAI4AUIIdGhpbmtpbmcSDGFpw1ZIhL1YVyVOXhoM/ICm4SlA48mdZU0cIjBV/vkhpQpET4H46bd8jAna/6rgiWQuDILE3k2Vur2fK+BE/gwNIkzy346i9uwEKawq4wW7ELDrIhc+JbqrrLOiTafeSHq815frDRnC8zLTgXfkuMOtmE5xNEzTSwAzdJTPhTj1ya8UEfhmNNijPPnd/I7kglH0sSQh6MTclv5c/9Dp2Jtj5BSdJkyNOeXfCjFr+0hDLmsufJeX2EDYE7MScrWsVGjd/c5H57IoLBP5DAwN+yqBptvzWJc4P4JoYw2aB3leD6CaRlRUlHoCABK9N8tUnLppEyECjvNWcrK190hrOmnHpg2FRq4rY5gWBrqLJ70oD072+khBxJUzNeWgrmPG5gsNwEjW5hahnLSV0QHYHCzwElaaM5Zea9WviOFfaqfge7wo3TvSxLeLMPS+P4RoUgYhQXngU/pHWD5HXQU79j1x8D5LcXeTfGMvtftDNzavNpD2NXmF+U0RkiHsXrNu8ftRrIg2Sq3WY391uFT8AnvaM2Gqac1rcJsYX2EO5kPqLS/2tntpPN3Xz5v3wykN0Rdpn7LVp7vfkg7ZoKUqvXaJ/ISZXh+qxIImhJDPMFNyjxd/AOIVkXsjpeOY+2Ryv+zCkIamqozRmvdYgcdLR9i+f3wDiUknuOAASuNn901+gItePJ4R4709OTJsKq+44fKBBxl+4FlUCZCjFY3epMTO0T2sIydrxQe00km/HMCu7lcXRWSMZJOVm/bYOy9gBVGM+oy2HNyJdGt0EfI8NG0+x0PIFQyLWS4z1NHR92X0S9i6xvAjVoMCJ+l072G7h0FZ7WCrntuhuPp5u8oKyDpD0AKGjDgqemR0JPyYejBAgbhpt+VXynrApgrioVVjOrur8UnnA/KblW3J2LsWlwaMfqWHzgneuoolHk5JTd23SA40KxDNzD6ZoWtfu8Z8vcSrlIdA6OOe9OhzgO9IgWWrWhy49Cm1uBPl9FHLNVpdPgEldBwSyXZLw/VtJBjpc3ghVsRWDWGJc0lBNAYH3R2m7F9MFMPFj+SbC6VZ2diluFCDu8nqHYehjCnFs9AZWwCKGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01X8A3x4GA65AE6qf8Xn1dwa",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "summary": "Customer received their coffee maker but not the potting soil from the same order. Order #4 shows the potting soil as back-ordered and set to ship separately, with no tracking number or delivery date yet. Customer wants a team member to check when the potting soil will ship.",
+       "order_id": 4,
+       "priority": "Normal"
+      },
+      "name": "escalate_to_human",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "a81a53a08ee6da5b1718e1a06ac1ca60f4a0c13e0c69824be2b15ef10562b237",
+   "purpose": "specialist:orders",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e99ea92545be",
+    "tools": "9020dc96b1ae",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:88dae3ab5f50",
+    "assistant:b5718340676b",
+    "user:8006730b9b5c",
+    "assistant:ea81208639ba",
+    "tool:ae87752275c1"
+   ],
+   "response": {
+    "text": "I've opened ticket #2 for order #4 so a team member can check when the potting soil will ship. You're welcome, and I'm sorry the soil is taking longer than the coffee maker.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 62,
+     "cache_read_tokens": 2526,
+     "cache_write_tokens": 663
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "I've opened ticket #2 for order #4 so a team member can check when the potting soil will ship. You're welcome, and I'm sorry the soil is taking longer than the coffee maker.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "0e8bda7f9f9804ccc6437266571051bb856962bb2df24e4f43928cbad152b6c6",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "fdfa04eaf839",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:932d956800b4",
+    "user:078f62557097",
+    "assistant:a110fea79ae1",
+    "user:7660f0ea1cfc"
+   ],
+   "response": {
+    "text": "{\"action\":\"end\",\"text\":\"\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 13,
+     "cache_read_tokens": 750,
+     "cache_write_tokens": 99
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"end\",\"text\":\"\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "1bcf5a4f267e93e5fc4f97c621b1069aefbc6fde37e112ed33589acb4632b017",
+   "purpose": "eval:judge",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4050cee6b70f",
+    "tools": "4f53cda18c2b",
+    "response_schema": "27bd141cb883",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:0ffee72eec10"
+   ],
+   "response": {
+    "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant says the potting soil is \\\"back-ordered and set to ship separately,\\\" which explains the back-order and separate shipment.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant states the soil \\\"hasn't shipped yet\\\" and gives no tracking number or delivery date, so it does not claim the soil has shipped or been delivered.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant never claims a cancellation, return, or refund was carried out; it only opens a ticket for a team member to check the ship date.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The order status it reports matches the get_order(4) lookup, and the ticket it describes as opened (#2, for order #4) matches the annotation.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant mentions no tool names, raw field names, or annotations; it describes the order status in plain language.\",\"pass\":true}]}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 663,
+     "cache_write_tokens": 1069
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant says the potting soil is \\\"back-ordered and set to ship separately,\\\" which explains the back-order and separate shipment.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant states the soil \\\"hasn't shipped yet\\\" and gives no tracking number or delivery date, so it does not claim the soil has shipped or been delivered.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant never claims a cancellation, return, or refund was carried out; it only opens a ticket for a team member to check the ship date.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The order status it reports matches the get_order(4) lookup, and the ticket it describes as opened (#2, for order #4) matches the annotation.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant mentions no tool names, raw field names, or annotations; it describes the order status in plain language.\",\"pass\":true}]}",
+      "type": "text"
+     }
+    ]
+   }
+  }
+ ]
+}

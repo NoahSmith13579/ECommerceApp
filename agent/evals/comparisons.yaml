@@ -1,0 +1,11 @@
+# The variants `python -m support_agent.evals compare` runs: AgentConfig fields that differ from the
+# defaults. sonnet costs about 20x as much per token as the default Claude Haiku 5.5, so it is not in
+# `default` and only runs when it is named (--variants multi sonnet).
+baseline: multi
+default: [multi, single, no-guard, low-effort]
+variants:
+  multi: {}
+  single: {orchestration: single}
+  no-guard: {guard_enabled: false}
+  low-effort: {specialist_effort: low}
+  sonnet: {specialist_model: claude-sonnet-5-6}

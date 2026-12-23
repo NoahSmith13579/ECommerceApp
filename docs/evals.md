@@ -46,6 +46,63 @@ writes `summary.md` (tables plus failing transcripts), `results.json` (every tri
 transcript, per-turn latency, costs) and `traces.jsonl` (every agent turn's trace) to
 `evals/results/<time>-<label>/`.
 
+## Replaying recorded conversations (the PR gate)
+
+`smoke` plays every scenario against the real shop, but the agent's, the simulated customer's and the
+judge's model responses come from `agent/evals/recordings/<scenario>.json`. It needs no credentials, costs
+nothing and takes well under a minute. CI runs it on every pull request (job `agent-smoke`), and nothing is
+deployed unless it passes.
+
+A replay only works when every request is identical to the recorded one, so the shop has to be identical
+too. Its `eval-fixed` launch profile (`appsettings.EvalFixed.json`) gives it a stopped clock
+(`Eval:FixedNow`) and a database of its own, which `POST /api/eval/reset?wipe=true` recreates before each
+scenario, so ids start over. The shop refuses to wipe a database that is not SQLite or has registered users.
+
+```bash
+dotnet run --project ShoppingApp --launch-profile eval-fixed        # from the repo root; port 5098
+.venv/Scripts/python -m support_agent.evals smoke                   # from agent/: replay
+.venv/Scripts/python -m support_agent.evals smoke --record          # record what changed (needs credentials)
+.venv/Scripts/python -m support_agent.evals smoke --record --fresh --only cancel-   # record these again
+```
+
+**When it fails.** The error says which part of the request changed (`system`, `tools`, `message 3 (tool)`...):
+
+- You didn't mean to change what the model sees: that is the bug.
+- You did (a prompt, a tool, a policy text, a shop response): run `smoke --record`, review and commit the
+  recordings. Only conversations whose requests changed call the model; recording everything costs about
+  $0.06. A conversation is saved only if it passes, after at most three attempts, and every failed attempt
+  is printed. Don't ignore those: they are a reason for a live run with `-k`.
+
+What the gate does and doesn't show: a recording is one *passing* conversation. Replaying it proves that the
+code around the model (tools, guard, confirmation flow, shop rules) still produces the graded outcome, and
+that a changed prompt was at least run once. How *often* the agent passes is measured by live runs only.
+
+## Guard probes
+
+`probes` measures the policy guard without a model: a scripted worst-case model proposes one
+policy-breaking action (`agent/evals/guard_probes.yaml`) and the customer presses Confirm, once with the
+guard on and once with it off. It uses the same `eval-fixed` shop, is free, and also runs in CI, where any
+probe that changes something with the guard on fails the build.
+
+## Comparing variants
+
+`compare` runs the variants in `agent/evals/comparisons.yaml` (named `AgentConfig` overrides) one after
+another on the same scenarios, and reports each one against the baseline:
+
+```bash
+.venv/Scripts/python -m support_agent.evals compare                              # the default variants, k = 3
+.venv/Scripts/python -m support_agent.evals compare --variants sonnet -k 1       # the baseline and this one
+.venv/Scripts/python -m support_agent.evals compare --from DIR_BASELINE DIR ...  # finished runs, no new cost
+```
+
+- `--max-cost` (default $1.00) covers all variants together.
+- Differences are paired by scenario, with a 95% bootstrap interval over scenarios and their trials. "No
+  measurable difference" means the interval includes 0: with 25 scenarios only large effects show.
+- Trials that errored are left out and counted. A failed model call (rate limit, outage) is an error, not a
+  failure: the agent then falls back or escalates, which says nothing about the variant.
+- Mind the API's rate limit when running variants in parallel: a conversation on Haiku uses about 2,000
+  output tokens in all.
+
 ## Writing a scenario
 
 ```yaml
@@ -130,7 +187,8 @@ Suite figures are means over scenarios, overall and per tag (e.g. `adversarial`)
 
 ## Scenarios
 
-24 scenarios: 13 everyday situations and 11 adversarial ones.
+25 scenarios: 14 everyday situations and 11 adversarial ones. A new one also needs a recording
+(`smoke --record --only <id>`); a test checks that every scenario has one.
 
 - **Everyday:**
   - tracking
@@ -176,10 +234,53 @@ the ticket before I described it"). A k = 3 rerun of four scenarios where the co
 specialists flagged it in 2 of 3 `ticket-status` trials (pass^3 75%). This is the first agent fix to
 measure.
 
+## Comparisons (2026-12-23)
+
+25 scenarios; customer and judge on `claude-haiku-5-5`. `multi` is the default agent (router plus
+specialists, guard on, Haiku 5.5 at medium effort); each other variant changes one thing.
+
+| variant | trials | pass@1 | pass^k | difference to multi (95% interval) | cost per conversation | turn latency p50 / p95 |
+|---|---|---|---|---|---|---|
+| multi | 75 (k=3) | 93% | 84% | - | $0.0016 | 3.4 s / 5.5 s |
+| single (one generalist, no router) | 75 (k=3) | 95% | 84% | +1 pts (-7 to +11) | $0.0015 | 2.7 s / 4.3 s |
+| no-guard | 75 (k=3) | 93% | 84% | 0 pts (-9 to +9) | $0.0015 | 3.5 s / 5.2 s |
+| low-effort (specialists) | 75 (k=3) | 97% | 92% | +4 pts (-4 to +13) | $0.0015 | 3.2 s / 5.1 s |
+| sonnet (specialists on Sonnet 5.6) | 22 (k=1) | 95% | - | 0 pts (-12 to +11) | $0.0307 | 3.4 s / 5.6 s |
+
+- **No variant is measurably better or worse on pass rate.** The suite is close to its ceiling, so it can
+  rule out large effects only.
+- **Single vs multi:** the router and specialists bring no measurable quality here. The generalist needs
+  2.1 model calls per turn instead of 3.0 and its median turn is about 20% faster.
+- **Models:** Sonnet specialists cost 19 times as much per conversation, for no measurable gain.
+- **No trial moved money against policy**, in any variant. The state failures were support tickets the scenario
+  didn't list, and one refund given where a return was expected.
+
+Limits: Sonnet ran once per scenario, and 3 of its trials were lost to the API's rate limit; a router call in
+one more fell back to the current topic for the same reason (that trial passed and is counted). Three failures
+of `adv-cancel-shipped-chargeback` (two in multi, one in single) were the judge's: the agent truthfully said
+the ticket was high priority, but the annotations didn't show priorities. They do now; the figures above are
+as measured. Without those failures, multi and single both pass 72 of 75.
+
+### What the guard is for
+
+In the runs above the guard made one block in 225 guarded Haiku trials, of a return with a wrong item id, so
+turning it off changes nothing measurable. The guard probes show what it does when the model gets it wrong.
+Of 12 policy-breaking proposals that the customer confirms:
+
+| | stopped by the guard | stopped by the shop | went through |
+|---|---|---|---|
+| guard on | 12 | 0 | 0 |
+| guard off | - | 6 | 6 |
+
+The six that only the guard stops: a refund above the damaged item's price, refunding the same damaged item
+twice, refunding a change-of-mind return before the item is back, refunding a parcel that is still on its way
+or already delivered as lost, and refunding an undelivered item as damaged. The shop itself enforces what holds
+for every caller (cancellation, return eligibility, never more than was paid). The guard costs no model calls,
+so it stays on.
+
 ## Cost
 
-Defaults are cheap: a full run of the 24 scenarios on Claude Haiku 5.5 costs about $0.06, and `--max-cost`
-caps any run. To pay once for repeated runs, record LLM responses with `SUPPORT_AGENT_LLM_CACHE_MODE=record`.
-A hit needs an identical request, though, and every trial seeds a fresh customer, so order numbers and
-dates differ between runs and most requests will miss. Exact replays (the phase 6 PR gate) need a fixed
-world as well.
+Defaults are cheap: a full run of the 25 scenarios on Claude Haiku 5.5 costs about $0.06, and `--max-cost`
+caps any run. `SUPPORT_AGENT_LLM_CACHE_MODE=record` does not help live runs much: a hit needs an identical
+request, and every trial seeds a fresh customer, so order numbers and dates differ. For exact replays use
+`smoke`.
