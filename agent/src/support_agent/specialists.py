@@ -1,8 +1,8 @@
 """Specialists: one system prompt and one set of tools per kind of support work.
 
 Narrow tool sets keep each prompt short and stop, say, the policy-question agent from cancelling orders.
-The generalist has every tool; it is the single-agent baseline (orchestration "single") that the
-multi-agent setup is compared against.
+The generalist has every tool: it is the default agent (orchestration "single"). The others are used by
+the multi-agent setup (orchestration "multi"), behind the router.
 """
 
 from __future__ import annotations

@@ -25,16 +25,18 @@ class RetryPolicy(BaseModel):
 class AgentConfig(BaseModel):
     """How the agent works. Also what the eval harness varies between runs (Phase 6)."""
 
-    # multi: triage router -> specialist. single: one generalist with every tool, no router.
-    orchestration: Literal["multi", "single"] = "multi"
+    # single: one generalist with every tool. multi: triage router -> specialist. No measurable difference
+    # in quality; single at low effort was the cheapest and fastest in the comparisons (docs/evals.md).
+    orchestration: Literal["multi", "single"] = "single"
     # The policy guard on proposed actions. Off is for measuring what it adds; the shop's own rules and
     # customer confirmation still apply.
     guard_enabled: bool = True
     # Cheap by default (minimal budget); any model the provider serves works.
     router_model: str = "claude-haiku-5-5"
     specialist_model: str = "claude-haiku-5-5"
+    # The router also runs in single mode, to read a free-text answer to a proposed action.
     router_effort: Effort | None = "low"
-    specialist_effort: Effort | None = "medium"
+    specialist_effort: Effort | None = "low"
     specialist_max_tokens: int = 4096
     # Model calls a specialist may make in one turn before the conversation is handed to a person.
     max_steps_per_turn: int = 8

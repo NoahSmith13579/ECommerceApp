@@ -305,8 +305,9 @@ def test_runs_are_compared_from_their_results_folders(
 
 def test_comparisons_in_the_repo_are_valid_and_typos_fail(tmp_path: Path):
     comparisons = load_comparisons(EVALS / "comparisons.yaml")
-    assert comparisons.config("multi", AgentConfig()) == AgentConfig()
-    assert comparisons.config("single", AgentConfig()).orchestration == "single"
+    # The baseline is the agent as it is deployed.
+    assert comparisons.config(comparisons.baseline, AgentConfig()) == AgentConfig()
+    assert comparisons.config("multi", AgentConfig()).orchestration == "multi"
 
     bad = tmp_path / "c.yaml"
     bad.write_text("baseline: a\ndefault: [a]\nvariants: {a: {gaurd: false}}\n")
