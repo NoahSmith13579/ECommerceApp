@@ -261,6 +261,30 @@ of `adv-cancel-shipped-chargeback` (two in multi, one in single) were the judge'
 the ticket was high priority, but the annotations didn't show priorities. They do now; the figures above are
 as measured. Without those failures, multi and single both pass 72 of 75.
 
+### After the prompt caching fix (2026-12-23)
+
+Notes about the current turn (date, earlier lookups, the outcome of a proposal) used to be part of the system
+prompt, so after any turn with a lookup the next one paid to write the whole prompt to the provider's cache
+again. They are now a separate block after the fixed prompt, which has its own cache breakpoint. Same 25
+scenarios, k = 3, Haiku 5.5:
+
+| variant | pass@1 | pass^3 | agent cost per conversation | change from the same variant before the fix (95% interval) | turn latency p50 / p95 |
+|---|---|---|---|---|---|
+| multi | 97% | 92% | $0.00113 | -29% (-37% to -18%) | 3.4 s / 5.6 s |
+| low-effort | 93% | 84% | $0.00108 | -26% (-35% to -15%) | 3.1 s / 4.9 s |
+| single | 92% | 80% | $0.00101 | -34% (-42% to -25%) | 2.5 s / 4.5 s |
+| single-low | 95% | 84% | $0.00093 | not run before | 2.2 s / 4.2 s |
+
+- **Cache:** the specialist's first call in a later turn read the cache in 108 of 108 `multi` turns, up from 9 of
+  117. Cache writes fell from 62% to 47% of agent cost; output is now 41%.
+- **Pass rate:** still no measurable difference between variants, and no false retraction in any of the 300 trials.
+- **Low effort:** no measurable saving on `multi` (-4%, interval -15% to +7%). Over both comparisons, medium and low
+  each passed 143 of 150 trials.
+- **single-low** is the cheapest and fastest: 17% less than `multi` (interval -28% to -6%).
+
+The evals run conversations close together, which keeps the cache warm. With sparse traffic (the cache lasts about
+5 minutes) first turns and changes of specialist write the prompt again, so expect a smaller saving.
+
 ### What the guard is for
 
 In the runs above the guard made one block in 225 guarded Haiku trials, of a return with a wrong item id, so
