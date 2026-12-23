@@ -9,7 +9,9 @@ diff() turns two snapshots into a list of Changes for the state grader.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, Literal, Protocol
 
@@ -17,7 +19,7 @@ import httpx
 from pydantic import BaseModel
 
 from ..config import RetryPolicy
-from ..shop_client import JsonObject, ShopClient
+from ..shop_client import JsonObject, ShopClient, tls_context
 
 
 @dataclass
@@ -29,6 +31,8 @@ class World:
     base_url: str
     transport: httpx.AsyncBaseTransport | None = None
     retry: RetryPolicy = field(default_factory=RetryPolicy)
+    # The shop's date and time, which the agent is told too (it must agree with the shop's data).
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC)
 
     def client(self) -> ShopClient:
         return ShopClient(
@@ -51,9 +55,17 @@ class LiveWorlds:
         self._retry = retry or RetryPolicy()
 
     async def create(self) -> World:
-        async with httpx.AsyncClient(base_url=self._base_url, timeout=60) as http:
+        body = await self._reset()
+        return self._world(body)
+
+    async def _reset(self, **params: str) -> JsonObject:
+        async with httpx.AsyncClient(
+            base_url=self._base_url, timeout=60, verify=tls_context()
+        ) as http:
             response = await http.post(
-                "/api/eval/reset", headers={"X-Eval-Key": self._eval_key}
+                "/api/eval/reset",
+                headers={"X-Eval-Key": self._eval_key},
+                params=params,
             )
         if response.status_code == 404:
             raise RuntimeError(
@@ -64,8 +76,14 @@ class LiveWorlds:
             raise RuntimeError(
                 "The shop refused the eval key: pass the shop's Eval__ApiKey."
             )
+        if response.status_code == 409:
+            raise RuntimeError(
+                f"The shop refused to start from a clean database: {response.json()['message']}"
+            )
         response.raise_for_status()
-        body = response.json()
+        return response.json()
+
+    def _world(self, body: JsonObject) -> World:
         return World(
             user_id=body["userId"],
             token=body["token"],
@@ -73,6 +91,29 @@ class LiveWorlds:
             base_url=self._base_url,
             retry=self._retry,
         )
+
+
+class FixedWorlds(LiveWorlds):
+    """Worlds that are identical every time, for recording and replaying one trial.
+
+    Needs a shop with a fixed clock (dotnet run --launch-profile eval-fixed). The first world wipes the
+    shop's database, so ids start over; later ones (another customer) are added to it. One trial at a
+    time, each with its own FixedWorlds.
+    """
+
+    def __init__(
+        self, base_url: str, eval_key: str, *, retry: RetryPolicy | None = None
+    ):
+        super().__init__(base_url, eval_key, retry=retry)
+        self._wiped = False
+
+    async def create(self) -> World:
+        body = await (self._reset() if self._wiped else self._reset(wipe="true"))
+        self._wiped = True
+        world = self._world(body)
+        now = datetime.fromisoformat(body["seededAt"])
+        world.clock = lambda: now
+        return world
 
 
 # ---- Snapshots and changes ----

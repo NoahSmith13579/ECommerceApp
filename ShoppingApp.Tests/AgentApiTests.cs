@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 using ShoppingApp.Data.Worlds;
 using ShoppingApp.Models;
 
@@ -342,5 +344,87 @@ public class EvalApiTests : IClassFixture<EvalEnabledAppFactory>
         var isGuest = await _factory.WithDbAsync(c => c.Users.Where(u => u.Id == first.GetProperty("userId").GetString())
             .Select(u => u.IsGuest).SingleAsync());
         Assert.True(isGuest);
+    }
+}
+
+public class FixedWorldTests
+{
+    private static HttpClient EvalClient(ShoppingAppFactory factory)
+    {
+        var client = factory.CreateClientFor(null);
+        client.DefaultRequestHeaders.Add("X-Eval-Key", EvalEnabledAppFactory.EvalKey);
+        return client;
+    }
+
+    /// <summary>Everything the agent can read about a freshly reset customer, and a cancellation, as raw JSON.</summary>
+    private static async Task<List<string>> PlayAsync(ShoppingAppFactory factory)
+    {
+        var response = await EvalClient(factory).PostAsync("/api/eval/reset?wipe=true", null);
+        response.EnsureSuccessStatusCode();
+        var world = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var orders = world.GetProperty("orders");
+        var agent = factory.CreateAgentClientWithToken(world.GetProperty("token").GetString()!);
+
+        var seen = new List<string> { world.GetProperty("userId").GetString()!, orders.GetRawText() };
+        foreach (var order in orders.EnumerateObject())
+        {
+            seen.Add(await agent.GetStringAsync($"/api/agent/orders/{order.Value.GetInt32()}"));
+        }
+        seen.Add(await agent.GetStringAsync("/api/agent/orders"));
+        seen.Add(await agent.GetStringAsync("/api/agent/tickets"));
+        var cancelled = await agent.PostAsJsonAsync(
+            $"/api/agent/orders/{orders.GetProperty(DemoCustomerHistory.Processing).GetInt32()}/cancel", new { note = "x" });
+        cancelled.EnsureSuccessStatusCode();
+        seen.Add(await cancelled.Content.ReadAsStringAsync());
+        return seen;
+    }
+
+    [Fact]
+    public async Task A_wiped_fixed_world_is_byte_identical_every_time_and_in_every_process()
+    {
+        using var factory = new FixedWorldAppFactory();
+        using var restarted = new FixedWorldAppFactory();
+
+        var first = await PlayAsync(factory);
+
+        Assert.Equal(first, await PlayAsync(factory));
+        Assert.Equal(first, await PlayAsync(restarted));
+    }
+
+    [Fact]
+    public async Task A_second_customer_joins_the_first_when_not_wiping()
+    {
+        using var factory = new FixedWorldAppFactory();
+        var client = EvalClient(factory);
+
+        await client.PostAsync("/api/eval/reset?wipe=true", null);
+        var second = await (await client.PostAsync("/api/eval/reset", null)).Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal("fixed-2", second.GetProperty("userId").GetString());
+        Assert.Equal(2, await factory.WithDbAsync(c => c.Users.CountAsync()));
+    }
+
+    [Fact]
+    public async Task Wiping_is_refused_with_a_running_clock_or_registered_users()
+    {
+        using var live = new EvalEnabledAppFactory();
+        using var used = new FixedWorldAppFactory();
+        await used.CreateDemoUserAsync(); // not a guest
+
+        foreach (var factory in new ShoppingAppFactory[] { live, used })
+        {
+            var response = await EvalClient(factory).PostAsync("/api/eval/reset?wipe=true", null);
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        }
+        Assert.Equal(1, await used.WithDbAsync(c => c.Users.CountAsync()));
+    }
+
+    [Fact]
+    public void The_clock_is_never_fixed_unless_evals_are_enabled()
+    {
+        using var factory = new ShoppingAppFactory();
+        using var configured = factory.WithWebHostBuilder(b => b.UseSetting("Eval:FixedNow", "2026-06-15T12:00:00Z"));
+
+        Assert.Same(TimeProvider.System, configured.Services.GetRequiredService<TimeProvider>());
     }
 }

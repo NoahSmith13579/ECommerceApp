@@ -26,6 +26,14 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
+    "eval-fixed": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "EvalFixed"
+      }
+    },
     "IIS Express": {
       "commandName": "IISExpress",
       "launchBrowser": true,

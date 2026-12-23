@@ -128,6 +128,16 @@ public class EvalEnabledAppFactory : ShoppingAppFactory
     }
 }
 
+/// <summary>The eval shop with a stopped clock and wipeable database, as recorded evals are replayed against.</summary>
+public class FixedWorldAppFactory : EvalEnabledAppFactory
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("Eval:FixedNow", "2026-06-15T12:00:00Z");
+    }
+}
+
 public class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
     public const string SchemeName = "Test";

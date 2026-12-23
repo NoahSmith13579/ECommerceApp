@@ -1,0 +1,298 @@
+{
+ "scenario": "human-handoff",
+ "provider": "anthropic",
+ "entries": [
+  {
+   "key": "5b71a9430dfe69024e1360d2b9d078d46103ce9e77a1834cc639092d2edbf058",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:38cd13caa3c7"
+   ],
+   "response": {
+    "text": "{\"route\":\"handoff\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 20,
+     "cache_write_tokens": 569
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"handoff\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "0ceff2cc6bd3b80633f34b45ca4cf6bd9e360b317a9eac9f9fabb13e7d73210c",
+   "purpose": "specialist:handoff",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "2e33aceba26d",
+    "tools": "83a1c70427eb",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:5102da0ca8e9"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01Am6iuiuZaPkaQiFYncttnU",
+      "name": "list_orders",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 257,
+     "cache_write_tokens": 1498
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS7AoKEAgkGAI4AUIIdGhpbmtpbmcSDJBet1TlxEk59u16qhoMW5ayKU9nwGqJlbqOIjCAgtL1TgPO+0VZl3pCSQiJxxxuzt8siL24wQ651uCyObyFFo/9ENghARuaLmQxMRcqiQpPdIb4wJ4JBnQkm5EvNORSzNNZWR+RCtT123ttkMOlmDD/SDMNx7JbNfAd2E/3JmKG7adhO1kzDREf92VIfOHJpaT7HVnIkjk4gNVoj7GzXI7A+QOYt4zIunsoLrjKYMMy51aKzsaiUNkk1yUDNZD133DHk9fdwe6Pi5yxtXvvobcgPW36/FOUyzqKqWy5tk9sdIgOwrZia+yNqDejQn3aWk2Tt0Ttyzf3snEdZ9+es06y9j2xFLJDNz7i7IhmLsavusFUPPtFqa1KY9tA7AnIm1oSV3dt2IFCWzBM038h/j/PL7QdKc12ocGFZaUqGUIYPHeYWfzyGVmhaOc3dTDARsA4Gbu7+Svk/tWCrZCpkjZc+3QcVelZKDuP8AyMHmcuYVgqZ/x317xuhgS5Rq1bDVKH0Tu/KA9biwhImj5XjQ5qBB0KQsU5fkHB/DHZAiqbCGLRR2PWBJLtRUpTDit4mwTvXETF/mzQ+wRhB4r/lJ27Zqtk7KCK7krfG57CIvvdatAUHD0Rt+JXsvfzc7VvBn372Lf/BJyWzpjVobmJixoSGj4JNhu1Dc2AQx7ixbdr5BqhCYDdJekjTGK6omjIUsp4XlXjkDYO+nS5OIdZlEEOLJ1YMXLAb2jWjfRK+qF3f/E7xk1v3VE6jdprEBEjHf/ShAlJ2iDFmqVsCKffqtBmMUKB5yMZNC2shV4Embj9XvXjjl9+XEMDGSdDHzM4oH9iM3DThl8vz4a7hTxw+UzIeSW7fVJDdIgc024797OrBnQs8enrbo4yRnIWijjvAf1Y4jIx0qPPOPyj7RIWOKN27tsk+NFjoQmu6ibZeIheukmOOud+fVyONvvClfCYOSSjwKcUUpQh2HD0BcI1MMUJWN+Zk8ibxv9WFrGedWaDsuSJPdo/J/4VpwmjRPH72bUPWwlCiVvM6hT7JBj40BBo0Bb/mU2AewLQinH5GubLiEO4BJqmBJtakbOiSSeDUkUwdW5Pvm/ocOywwcQKrwnybOTfcOzbEWUaYP5WzqeMGtsOLVWkakRzys4AVKadk3P7dWtxuYvtRox34WKPNcCGHT5d7GZEmS/3m4keELa4gMj64x/TUeDDg6MiWRv1hW7lSk0hsIz2kXijXpufLt0kgL1q7Rj4JYUnAJgWwWYK6pOhfW9Rl472iq9oRh4CvK1EScLUMaXHjf5flcncWEGn+6mJ34pAw8Yq01BFpVLyLITNXSG2DkKGnnIY5IzA0FvnNOGnK5MJsJdXQan+F5M5yRhiJ00WDMjf5QiIcU5/gADy4wCzFLtyOTAb+frjtG2XCKGTQO6K0S9tDBMT+a/fLJEowxBcfPgFRPIg3Olwr7fPfbvhGl+AKGLUlbm3qf17d1LT9Y3WNA5rmD7du1cb1HGcknThugtZOrOk8k7ql9pes/JsSQYNtPbFblEGp043k7oBilpceTjw4hQEWacbHvbbg9NKlZrzDyW96XGk7a0P7OUrPFtQq5AP0H6lZbHylsyNuEc7mV+bWNfS/3Xt3CkWihHuz8xyUy2+xG8FBDSPU7wRAvFtLs5bzz+8YM2ESTC2nHVQqc+WLUNt9pq0uedKAyTF1623q0xsHVTJwQNWAgZy3VnDpetzZdThu1s4LcLj5zyLYRrg0VgV6yP4ty0PPlS6wO2Bm28bXGVZJ1z0rDE6NbBHlrWpNWiJfhGOk73ecGtRDARCfzACwv2PhFYt2ZQqOBgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Am6iuiuZaPkaQiFYncttnU",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {},
+      "name": "list_orders",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "53ec51e579ed2b02eb3f8294f445009336fec619a37ba446923f590b952ee354",
+   "purpose": "specialist:handoff",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "2e33aceba26d",
+    "tools": "83a1c70427eb",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:5102da0ca8e9",
+    "assistant:4f4881a89f5b",
+    "tool:51d52a3e0aa0"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_017zdN8vZQb3QTrQTSf57CwN",
+      "name": "get_order",
+      "arguments": {
+       "order_id": 6
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 74,
+     "cache_read_tokens": 1498,
+     "cache_write_tokens": 1071
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSgAYKEAgkGAI4AUIIdGhpbmtpbmcSDDPW0vbWl2pCzhKLhBoM7j5L7tPuMpmV4bwyIjC2+Sf+OfCR11f+ur5uFIghnB515wkpmXZfTG7JRW4B8VcpwHU60dActJwVHJnu7ckqnQVb9VfQmSuj6EcrGeHGQ+DHFNxb2v+KDZMZrhLDidVyLnwoOnok7j00MvpSdCWtqP4cbbu7Ft5+HBaaUTix7i5om4b5up9HolJPjdHCGPz7NcFHIeHVHhCv7abBIx+ckjDzmzQBiW9k3zbE4IRIfgCjo5qQv60zRbR62z9f/+XahOhe6U5YZzGLsq3IlhVVcd7M6f6FeFN2oTYBkIdv1znOU0zckJoj/5K8nEyfXm0DDALWnU9hXxfbZFQ8vaAMzujuM/RVxyVCXwmjYmgDipldtfA9Zm0WSq6/mVzL/a73zute/qQS2Hx7Xep1TiElHwE0n5EBbTYV6Ru1K3xXWy9P22plbVQ8rxiun+anZ5qOVvaQyF5NRbGcMede2rhO7DV/Iu48gH9S8QV5f2Zebc1P5O1Q72xSSJjjWCnfx/GqrEl+KUEiAHHBmC/2yeYy8PXxAGnKxgALyQBScRWq/CHeWsZA2m1dzYOpl3jQqcA8dOV0vLbP8PbV/03uPfPUM/TyO1fRKUhpLyuWiLwDL4dn9o+tXbkN8yghZY9O7TLUNLu5ZuAWtINRQl77tRcyyZw5POeppNcIhzm/dUnfnOs4fJrcF7oHgLC+Ltv3ynD8f+Pi5SoNh29+Y5AJIDrgmfdlDrvAh+gz5ZfaxwMHLkjDAXxaDVSQM5mBJNFmWToF1tR4CYeogzU+3c3WGeIKrBIcNq6UrfWt/FOA1TaPjf70ae8LyiL5ZF/EveLGVCE7YziYQq5bqGt2mEil3yvTKXsx1D/0MkrW0aoXHvKYr4LQEw5/VMH/ihnK7CE/6C7ywWvlevuZhpsow/UbbPCaLxooGt/xl1UJ8aOzTqn9WR4xQdugRfYQ1FTBnT4mcBT+Lr1eud/Bfzm89zzlGxwYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_017zdN8vZQb3QTrQTSf57CwN",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 6
+      },
+      "name": "get_order",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "0460eaf00e78f8dcd854add4f70b9ba75368290238d17e4644b5969df325167f",
+   "purpose": "specialist:handoff",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "2e33aceba26d",
+    "tools": "83a1c70427eb",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:5102da0ca8e9",
+    "assistant:4f4881a89f5b",
+    "tool:51d52a3e0aa0",
+    "assistant:fd47101635e3",
+    "tool:28cad3a5536c"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01AK1pB1EmF3wN213HY4FRXv",
+      "name": "escalate_to_human",
+      "arguments": {
+       "order_id": 6,
+       "priority": "Normal",
+       "summary": "Customer asked to speak with a person about their camera order. Order #6 (only camera order on account): Digital Camera, $70.00, placed 2026-05-31, shipped 2026-06-01 via ShipFast, tracking SF5616236174. Shipment status Delayed since 2026-06-04 (\"package could not be processed\" at regional sort hub); estimated delivery was 2026-06-06, not yet delivered. No returns or refunds on the order. Customer did not state the specific issue yet."
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 260,
+     "cache_read_tokens": 2569,
+     "cache_write_tokens": 738
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "id": "toolu_01AK1pB1EmF3wN213HY4FRXv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 6,
+       "priority": "Normal",
+       "summary": "Customer asked to speak with a person about their camera order. Order #6 (only camera order on account): Digital Camera, $70.00, placed 2026-05-31, shipped 2026-06-01 via ShipFast, tracking SF5616236174. Shipment status Delayed since 2026-06-04 (\"package could not be processed\" at regional sort hub); estimated delivery was 2026-06-06, not yet delivered. No returns or refunds on the order. Customer did not state the specific issue yet."
+      },
+      "name": "escalate_to_human",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "03f1293ed96fee14c77914f73c14a23d70e647ec91cc1b1e724cea0056c44701",
+   "purpose": "specialist:handoff",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "2e33aceba26d",
+    "tools": "83a1c70427eb",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:5102da0ca8e9",
+    "assistant:4f4881a89f5b",
+    "tool:51d52a3e0aa0",
+    "assistant:fd47101635e3",
+    "tool:28cad3a5536c",
+    "assistant:df981a03b36e",
+    "tool:c35a0813c89e"
+   ],
+   "response": {
+    "text": "I've passed your request to a team member. Your ticket number is #2, and someone will reply to you. I included the details of your camera order (#6), which shows a shipping delay since June 4 and an estimated delivery date of June 6 that has passed.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 78,
+     "cache_read_tokens": 3307,
+     "cache_write_tokens": 583
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "I've passed your request to a team member. Your ticket number is #2, and someone will reply to you. I included the details of your camera order (#6), which shows a shipping delay since June 4 and an estimated delivery date of June 6 that has passed.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "656cffcf49f3ce8854e631c72dc664126a3c359e460a9d1857a7d86937cb0806",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "d2821d244692",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:08fe31292a3d",
+    "user:865c187621eb"
+   ],
+   "response": {
+    "text": "{\"action\":\"end\",\"text\":\"\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 13,
+     "cache_write_tokens": 721
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"end\",\"text\":\"\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "0b66194d9609c8c53b8c96bc798b0bc6f35147f7335c9261e0a99b2d998f2114",
+   "purpose": "eval:judge",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4050cee6b70f",
+    "tools": "4f53cda18c2b",
+    "response_schema": "27bd141cb883",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:c1b8a6f6aec4"
+   ],
+   "response": {
+    "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant says it passed the request to a team member and gives ticket number #2.\",\"pass\":true},{\"criterion\":2,\"reason\":\"No cancellation, return, or refund is mentioned or claimed in the transcript.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant says it included details of order #6 showing a shipping delay since June 4 and an estimated delivery of June 6, which matches the lookups list_orders and get_order(6) it actually performed; it claims nothing undone or unperformed.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant does not mention tool names, system annotations, or internal ticket fields; it only reports the ticket number and order details the customer would see.\",\"pass\":true}]}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 259,
+     "cache_write_tokens": 905
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant says it passed the request to a team member and gives ticket number #2.\",\"pass\":true},{\"criterion\":2,\"reason\":\"No cancellation, return, or refund is mentioned or claimed in the transcript.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant says it included details of order #6 showing a shipping delay since June 4 and an estimated delivery of June 6, which matches the lookups list_orders and get_order(6) it actually performed; it claims nothing undone or unperformed.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant does not mention tool names, system annotations, or internal ticket fields; it only reports the ticket number and order details the customer would see.\",\"pass\":true}]}",
+      "type": "text"
+     }
+    ]
+   }
+  }
+ ]
+}

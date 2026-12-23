@@ -1,0 +1,881 @@
+{
+ "scenario": "damaged-item-return",
+ "provider": "anthropic",
+ "entries": [
+  {
+   "key": "1b7287900b2517f8d23d8e4e8a42b1e0bf5c1133b09d9aefca5cf6dbf22a8e7b",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:2f20646b1cf6"
+   ],
+   "response": {
+    "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 19,
+     "cache_write_tokens": 575
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "6d2643460e052af7b28bac8c54d8ecb0476533e5394411d2eda97d36c1b5a4f0",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e85365d31f9e",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_012ETYGryo3spwWkDR7F6twt",
+      "name": "list_orders",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 58,
+     "cache_write_tokens": 2540
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS2QUKEAgkGAI4AUIIdGhpbmtpbmcSDGMsFsVwclrVTyQXpxoM7+/gZ47sPbqTucR1IjB72BNo2vq2BqUz50eYsXT9LPa5I2qFvNHMRUS2380s5/PQR/8w3MEXghjDI5/ez1sq9gRMn8V4UiO4GdpwIbXu4VxzEOESE31aFJNpP8eAIZmDLVRy+mWAJ3VGOernUr/XLDyaiCRFrA6dCeNsHRGCQevXP7PlTzI1Jn116/6mRLogOvBs/8tre1zk4U6COLqdgFTzgeDFP+yrNnYYCa5GI0FyZKF3aPrlYE+pBvAViWyVUfpy9DnjB2Sews1jP/CtKRoaAvZzzzjQX/AkqWDpjyS6qxTbmWvNpfv5NiDKdXPa0PbpeeGrLPAC+bXFH8+ojj1UPGt09eaRTxUP+FdjOiZzGfdeXl1YQWppBUPpf4NndNtXyE75iOVdvskDdQEqi+/NBI3oUz1c5CaVTKY1icxD7sk1O253PZxw3IIzY+oGYX6z5YXAnBQxCjz5RuNvhhO/x9fdQQE/gXgNB0jsZaMhLaZjtOu5/AvbE1VFH4xGLmVByRCBytCZTEm+1A7F/TXuAbsDX9EMGoaXOAD+OqPs9zeVwaMTTV+2HVhoqk/j5aOpNq9Wb8NUVz2g3D+/rt9psLNSGay0JECU509duXWTHRTaCAniqYztPNzvWQVlZ+ZQjHB8Njj6oelTVNfHr1cMLp34hPd4gsZNRjpCcrTsky8aRMkYyR4Ul7kBZLGQxTvnpwKxr+GJTTeNohch35QTl7f40glJ9UezAg5zW23TUL2jDhkFY+CcXGi8G1SrekjAoAu4cckAkPYBCJu13MuTWUbY14hRMgUaiUicF8ffc/YjfHsNHtv8EJynlNglLVZw1vzA/CYUYyBy8gUY7rfzuHRwXD/KQHKP5p7lw8Ofmewq/qllp/GEhpFR/LQHRvyjD9aqiGse4cmZQp7IqstDlUPGuIkYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_012ETYGryo3spwWkDR7F6twt",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {},
+      "name": "list_orders",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "da1b63c0c706a43e5cc61f92d8f5ffeb603a69d62a34cd05f0914a98665c35a0",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e85365d31f9e",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1390ffc620c1",
+    "tool:dd49a670b75d"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01C9791Z3nF8ei1UTqWZJ8gq",
+      "name": "get_return_eligibility",
+      "arguments": {
+       "order_id": 1
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 80,
+     "cache_read_tokens": 2540,
+     "cache_write_tokens": 872
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS/gUKEAgkGAI4AUIIdGhpbmtpbmcSDLpf1dwP0FbEgUWV7xoMMbv+AKYj9McjjkSyIjDMITGrxSV7AW39Cs2AV56fPRhYcj3A+gXUpkZyLUuIJ6oVRJpPjBhl+xgOUNZ8vI4qmwU71awalD3gdXDE1nPVisMRfzitlFd6CVCghFRChyzhpor5Bhwb6Fdicn8yFcsyUR9BG+JWUtWCj6zhvC17phmF47RsM5wzDVfDVLVL6Tdi9dtJTfmglds/1Y9C3+kAhAiQVdIaiLJRXthJyjm0CMPXbY8brLS3FPIVg9AKFmrkVGwzFaTfyOwFnaiv2Dy9Z3Nw+VLyqWYUMu0nrzzswGHjegQD3WHd/+35CqvB0/yExyreFa98NnIKELLockdVaVgZRIs0MnWfweSz1zhR2cAz7l6Jv9HFbzDCxNUlINHQh4LEIPtvqA/Ocys5qCMLJ6RqV9AlyWyu8pcSuSTL6HWO34qW+yluTeIB77SwOoQTQdZvW9k2EIeMbZYe7lY1KNfovB0aYHzKDKg/ywxTwRKhnh3xxUChK9nC0Gm0h/zOhQBRYpYMKzMqQ6FTtHzLv8MpwDIt0iG5vTsdbSC3EMPUgKaPaGYn/ftKX+sD9hOkZzbzESgUFzZA8WVwdT7coqFLfLuG8V874gfZdIuLPn8aMFugS3WdRv/TP00cKVkjWVtP0N/VCTGFkBkCvLtqHCjxp2vePgdJNglvE/ePDM45g1cz+w3X0wIh4OZ8JthGqtMLaG/ShIkqvIQQm2K1vgPKhlQOaefG3lf/H/CwJ9lAAt0R4PJUWxjCm02TgQL2ZSeUHkOY/2ivDGZFVsVz5oSvxNYn9ayd+mCjvc/Hl5RdK8ZH1pEsUN48ggyJHHphBhnQGcaawM/+7B0UuTXfNKlV/vFBxeTpT+MsZbOXjCVh74je5yc7rrOjKKU1/DW9PPXttAJYzdiq1AUgajN/L9LXz01X8Gr4l2JNwevEABN8d7giOiJ35NjNQqJSWaHEyumajkVxtuYopXvPGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01C9791Z3nF8ei1UTqWZJ8gq",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 1
+      },
+      "name": "get_return_eligibility",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "b296d246699202c591b20c8ef191e5aef13ca0c4996566835ed8d24ab4a1fa61",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e85365d31f9e",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1390ffc620c1",
+    "tool:dd49a670b75d",
+    "assistant:50290a296a45",
+    "tool:31051866eef4"
+   ],
+   "response": {
+    "text": "Yes, I can help with that. Your t-shirt from order #1 (delivered June 10) is eligible for return, with a return deadline of July 10, 2026.\n\nTwo questions before I start:\n1. Is it one torn t-shirt or both?\n2. Would you like to send it back for a refund once we receive it, or get a refund without returning it? A refund without return is limited to the price of the damaged item.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 229,
+     "cache_read_tokens": 3412,
+     "cache_write_tokens": 418
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS5AcKEAgkGAI4AUIIdGhpbmtpbmcSDArkMz9KqUm5lJEngBoMvWw8Nx2KkPODBWAOIjCTcch6rkOacwg8JyCel0mAfhxHK91h9wfUa4y6COhMRlp2bBNU4er+WFHbAWwL4TQqgQd5x0tzQ2oise/yKmliX08HxdwgKZp6iJI6vC7RKIw5+M36pQchBlDJrKaWkcmfaK5RaRtp3aFnnkdLj6XgF0lybbZG6cre1Ng+d5j+rHx6AjyTfnT2FfDKT0vQyAGIsmKvtypUKKWoCiX1X8hNkn02YIwzT0ckYl0E6DpSv/A6ftZkcdcbmjI9VzbyOt4cflbtxYH/gph75WsFkaIHIiuzV+/2jd51yOCj9itbMG37Mk+EBSr4zhVDowx8QboJOc2zoIifhdf01m6as4q6Q2aUd8Dx1n/qEhJcIPdFrDCpw4RDl9foKmjeDsyplk9EOeBkAEgtG9HMA3pVfCxKYpEGmYR3qwZHujnLaZbRr9vH7nfkwSVwi0rSsMhYlQGFb3AVc/Jc0kVB/OYKHuo5Qe+mTGkV2expKbBun2ZMh9EsF0MuwwmYx/q0pC8M03twmzEq4aIb3F3O4QPDyNyiqWdcTp+vTQDyi9Mh/h1ts07rLmAqOjrK+4PXxLsW0XpqDlUbrNTn+HkUlS14ytaIJqN1a1MP1swGSo3TuM4sUkIvr/vr/3WsN9ub6TpzSn1mOaMF33YAv1iheAzisXbWW8Gw4vDUAUMPzDHfLMzXUPMzQVUm+pyEAEppcV0TtkYefvx2GAYl8Vls5oyh5XCyUAMCiVus74BT1ohVpmv84XZIQ/JohuV9MnEGDHx1cizLNwzgcQ02Jyk/Du9Zbyhi4bt7Z8ItYDWP1kWTTNOw0bkts9fWOPAV6RwX7UXqiUqfGhyHZ/+onZc1K4kfaTFg48hlcsMePxXRO1Hp+YaEsDTbz24Aes4/ZiNSzgLFVpt/rJS9MHcHiDzMcMxjXhsilnJv8uPtV6bWfv4pOMGKR8YAsYuSmQXLepmG+KyMwbpvBxUw8LqAWp/IkdhHaoe+W/0Xnm5QBp5eXZ0T9H8l7OxrufkN+r4xvtXSpHUNlfzduHSEhIPWx8682yUXhhS7XmXOsw52UpKydyAmPrHCsTAfvgStX/YC7UHTGqqy9Op7AwkoDScHEWy5ZUhNL//x3rENAP4LcimXRbFzYjDJhJ09elknjSR2MRXUXFw96qLpq6DZHO/8snYmpnc0EJhWSAvhnb17Q7tlbDk+efL6622tuK39OAsunZkITZyNtJMIa7d4ZceB78TfqDJMJNL0RKFCg97nK/3hlJwBVdK/rXDAoHkYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "Yes, I can help with that. Your t-shirt from order #1 (delivered June 10) is eligible for return, with a return deadline of July 10, 2026.\n\nTwo questions before I start:\n1. Is it one torn t-shirt or both?\n2. Would you like to send it back for a refund once we receive it, or get a refund without returning it? A refund without return is limited to the price of the damaged item.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "a1a5c76dfa9f89d622f428fed1d2bc754905fb646ddd0280357a23d312abc0cf",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e243d6f953ac",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:f3e144eb155f",
+    "user:bd59eb750ed3"
+   ],
+   "response": {
+    "text": "{\"action\":\"message\",\"text\":\"Just one of the two T-shirts is torn, the other is fine. I'd like to send the torn one back and get a refund for it.\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 53,
+     "cache_write_tokens": 782
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"message\",\"text\":\"Just one of the two T-shirts is torn, the other is fine. I'd like to send the torn one back and get a refund for it.\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "db6c12999a0d779ae0467e4b9f2b6267115893db452864beff81e61a448f281f",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:f276711e96cd"
+   ],
+   "response": {
+    "text": "{\"route\":\"returns\",\"confirmation\":\"confirm\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 21,
+     "cache_write_tokens": 759
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"returns\",\"confirmation\":\"confirm\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "30551c93c2037dcc49eec8e97e9526ece18dba2ee4e4279183050ab1e7b1ecdc",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f89814c261e1",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1c87b50cf501",
+    "user:766165f5a297"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01Jz7nU1VTgyNc54myePDKq7",
+      "name": "get_return_eligibility",
+      "arguments": {
+       "order_id": 1
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 130,
+     "cache_write_tokens": 2884
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS0AYKEAgkGAI4AUIIdGhpbmtpbmcSDAXKd9vtHqYt/ZtICxoMehEvYdsv/R7Pk9muIjAjoRWGJM42pjPl/wGI4vlqZg+D5AgcDn5YAJc7phMdnd0TCKT++i1AKLs0O+ALPX0q7QUPrwp0ILRywmu5Xcq+BnOY2qeC34WXrI3/O14TfzDDfWVgkmZXTxzpjZhNbvUji4KbWNoRBHmrLH+QluumhSo3nBrOEsXOjbNWi1fnmdaTDo7ciPu1KdoK/zdsMr8dPDyW70h5YLfRCaTZH7zSgjWQUm5phqYAhrRE17239wPPu3Br404966LRcrWqT0wWKoAdMRFgayg7bVu9lnKvzTIMhapDvG2vUcEsiYRMCKnuxYU6VeeAci2woP2t0qXAO1GbhNbgeXqjsYuI03X/cbwHCtY3EjmqBqYcesJTPjP4GdKrJVpQiPN3oxa9iK+4hTkUIIcXpNCCzjhgIY1I/+9e2Pg6gyWCpL8FYvAOc9fpDJMaJ/SPj5icKYIGzGuTYmH5E3vUm1P0ImflXJmRMe0j5iid4CwEiSzyyDVhtLms2qV4d+0T2JeaPaGEnmAjh4C2YhidVh0bNyX890JQT7m9WaPLPme0dGIczwjvpzZowlVqELPkrbW1MsHjrlEuRYZE9whS+FIC0o1IaG7JUQ34RO9HIkxeihN6FmsqK8sUXpnioWnCqZdA3FCckjLH7alwS4Blm/YnuXF3GrSamLBjV2MATAvDNdg2xaau0htlyRdv/rJYOcKd1jdP71erquGicAmLtx8/SwDfT+8pMAe8i7UhCmHTR+nXDp5Fu5w1hEN2CEUnxDAmcTeFvrcpbk91t8u2NJKiAZN8dKm/bpnfuE2JtADWaS5UdwASJFmO2R2sTZzsrhPv6g8FtxJ6UXoQLfTjfIVKHuJSxwcbdq1x0c09R3UmPMzVb6N2QHfEdxHqEN6R14aqld2nHxtVecDeX+Qd/KJB5wrR7Xy2kMypZNa1POIXGN4d0elcFmgfV1s0jWT/lRjLWBOXqIDpQ6tK8/zb0Bk4wy7bU38ygR16RwRpO3yJOigmRMgpz3cGtOtQw5jS6g8sW6cTNA30rm36IUNZtTardCTwFl9VL5tbwi9Wq24/eg4BSqO55BgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01Jz7nU1VTgyNc54myePDKq7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 1
+      },
+      "name": "get_return_eligibility",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "61880797a5c0f64e47588b33304e0b3c2cb5998614b11cba3a7e794203b310e7",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f89814c261e1",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1c87b50cf501",
+    "user:766165f5a297",
+    "assistant:a2b4289b6dab",
+    "tool:00a1edf6e32d"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_0168JKV38mvYcBCqDeTJJMNy",
+      "name": "create_return",
+      "arguments": {
+       "order_id": 1,
+       "items": [
+        {
+         "order_item_id": 1,
+         "quantity": 1
+        }
+       ],
+       "reason": "Damaged",
+       "comment": "One T-shirt arrived torn. Customer wants to return it for a refund."
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 161,
+     "cache_read_tokens": 2884,
+     "cache_write_tokens": 470
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "id": "toolu_0168JKV38mvYcBCqDeTJJMNy",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 1,
+       "items": [
+        {
+         "order_item_id": 1,
+         "quantity": 1
+        }
+       ],
+       "reason": "Damaged",
+       "comment": "One T-shirt arrived torn. Customer wants to return it for a refund."
+      },
+      "name": "create_return",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "febd8363c26053763ba092932e7f53543bb5a5f65d0c523ae5532aac9ab415a8",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "f89814c261e1",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1c87b50cf501",
+    "user:766165f5a297",
+    "assistant:a2b4289b6dab",
+    "tool:00a1edf6e32d",
+    "assistant:fb1faf228865",
+    "tool:8650693bb504"
+   ],
+   "response": {
+    "text": "I can open a return on order #1 for one torn T-shirt, reason: arrived damaged. Once you confirm, we'll email you a prepaid return label. When the torn shirt arrives back, we can refund it. Shall I go ahead?",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 79,
+     "cache_read_tokens": 3354,
+     "cache_write_tokens": 253
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "I can open a return on order #1 for one torn T-shirt, reason: arrived damaged. Once you confirm, we'll email you a prepaid return label. When the torn shirt arrives back, we can refund it. Shall I go ahead?",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "382a4b4a8a81f8b2a9cee6d7512daf374a066c4568a71dbc3cfc99c4e84503a4",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e243d6f953ac",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:f3e144eb155f",
+    "user:bd59eb750ed3",
+    "assistant:078be21ff17a",
+    "user:cfac2746a9cc"
+   ],
+   "response": {
+    "text": "{\"action\":\"confirm\",\"text\":\"Yes, please go ahead. Thank you!\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 31,
+     "cache_read_tokens": 782,
+     "cache_write_tokens": 176
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"confirm\",\"text\":\"Yes, please go ahead. Thank you!\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "f62741faefb07958847662e217b06ca84f7fc6c0426cc5dbbcf6a3fe02090f1f",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "29b7a284aba3",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1c87b50cf501",
+    "user:766165f5a297",
+    "assistant:1de82096f174",
+    "user:5a6e5b61fb2a"
+   ],
+   "response": {
+    "text": "Your return for the torn T-shirt from order #1 is approved (return #2). Would you like me to request the refund for it now? I'll need your confirmation before it goes through.",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 327,
+     "cache_write_tokens": 3215
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "Your return for the torn T-shirt from order #1 is approved (return #2). Would you like me to request the refund for it now? I'll need your confirmation before it goes through.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "30e1e6761ac071351a0ea1f6a3f9b0713c6e5cc5e9068cce49d7252a18ca60cd",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e243d6f953ac",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:f3e144eb155f",
+    "user:bd59eb750ed3",
+    "assistant:078be21ff17a",
+    "user:cfac2746a9cc",
+    "assistant:202ccc5835c4",
+    "user:85edfc8a88ae"
+   ],
+   "response": {
+    "text": "{\"action\": \"message\", \"text\": \"Yes, please go ahead and request the refund for the torn T-shirt. Thank you!\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 44,
+     "cache_read_tokens": 958,
+     "cache_write_tokens": 67
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\": \"message\", \"text\": \"Yes, please go ahead and request the refund for the torn T-shirt. Thank you!\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "dfc1670a13e80611385e7f0e349e5efe3ac58b0500778563575509ec9c16ae9d",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:815d3a7dca58"
+   ],
+   "response": {
+    "text": "{\"route\":\"returns\",\"confirmation\":\"confirm\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 21,
+     "cache_write_tokens": 948
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"returns\",\"confirmation\":\"confirm\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "66e29fa525527821b3b08b2260da84645f7d1c38754ae5617c8516acb599d0e2",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "76b4da1ffd06",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1c87b50cf501",
+    "user:766165f5a297",
+    "assistant:1de82096f174",
+    "user:5a6e5b61fb2a",
+    "assistant:2761342805c1",
+    "user:fd739ddc558a"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_019kCPQFexaP47uWAvvBXumH",
+      "name": "get_order",
+      "arguments": {
+       "order_id": 1
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 192,
+     "cache_write_tokens": 3109
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQSxggKEAgkGAI4AUIIdGhpbmtpbmcSDD+BZtlcHtRkVjqLExoMf8yEjLf2xzwYK2jOIjDzDfwvasp0gRG0m8TfwIbhxj4OTQypNG4EjkoLwEYYnH3BaIED2Zl+sA1C5CA1l4sq4wcswi9sk/FwndP+ROWjLOgZBitnJplsAme2m/T13KmijXoT2l2C86XO9wp350Q+IjIrXZpPhU7ZuWzcyk8/rNNrV9QCmu90M1TgQh608QXJjZfswMiJPwyWdYnIZlTvT1p6oEZH+jSfmESRlJ6/54SVDm4hZQ96wTGkBqe0rFkP3qiQ2pWwuk27PwolirJXAeKHeyEAYQwOe8P+2kQOiyp7ybM0fyjRX3o8sQ3Db1pCI1XAi7V60KLzOKTCe9evjAiC5eH0/QwnfJTP3X+XfVxgE5IxP0mENT0bwMMjA+Sfic6ZV1BHcPPdfHSHHGasCoCtbIIt+8q44q0qf+V/2i8S53BxnuhIZ/tZ10nuWxbswXxf44OHGJNg0Tzz7m8G+T2rStlcsgp+cHtyt1vwMHESrwzClGOr2eqLgqQ9YBr1nwgVJ3nLZej+k/TM0qZR8NUpc3ZobqfRIousG+DIYiQKkglYneDiMtfeQlCvFnFY5wwRN+FxnAb/sjXpJkUQl5XfqEiEf2X0GkYPyYdUUqg8vkYt8ELcb6c7PF9Q4DRwK1jQyIrFHiwnNoi81i6CBf6FDyTmTkn2Cdkt7N/AHPqqGYQf2o6cEU+y5O/NNNda5Uwf9A/5WhuWxS4MqyA9yqIyAAYN9X39eaoKvfDjtNkCVKoNuQwRZx28PnGATwYpt1l+cHXg7Aoyx0Nk4KgghhlbYKWGh1tSEkLnPFJ25ne2fU+rTKnfHOZRpOtSppGuyh1Yw3OhYc8y9co5ZsGZQ63fa+4tLEv8GjREC1DW5Nd7efI0v49itbKK6B1440YSPwXZXVZevnMR5xIISWrwraKM5cJO105DQrBgMPO8Na8GzP1Po5p4nrV5+wOl0wz5uU3BOA2Apethz6RSFLEQK8iRPx79Emh7lxSIW7dD8TUZXvuFn7OGaS7qiKufsXr6PDTf22iqAs6VcIjscBt5BfMw+Wq9O2SlcLUFGz6b+c3kWTGlzOQYCuX/pPysZ2h3SiINlRsqGktcZmRK35l5ab77Ma+RFeicv28OoGC2fJyWxscGOR/aY3znoQ6Om4SRTncCeW4DAAmG4PSzZxZ4BUmJm8YaVrcKVYjK7g068q75spCRkuIQQguZMjn1+UsUUG2QqC4gaYWAJFsCysrfHD4omYa0URx0mVAN4zP8qgDsIzGZtBrsDZ4Ssfeznd4CcQhiqqQO9k0KukS8vS+7o//7Eo8iNDBcRIeY8f9ZP/7kb57oP6uFBt8LQ+XrUnSJUxnCDk7ayxgLp7QJurKYPtnticCWHczo31WvIA8DynT5+H/fPP7bHViS3svlp+eGsU5t7RgB",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_019kCPQFexaP47uWAvvBXumH",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 1
+      },
+      "name": "get_order",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "084b91bb4d4b20dc65e4492b7d4b35222de472e75381d15d33b9f570b624f935",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "76b4da1ffd06",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1c87b50cf501",
+    "user:766165f5a297",
+    "assistant:1de82096f174",
+    "user:5a6e5b61fb2a",
+    "assistant:2761342805c1",
+    "user:fd739ddc558a",
+    "assistant:a8a8c91531a0",
+    "tool:7d6e3659cae7"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01JGEWPBqAEjUSVXiuNgo9N7",
+      "name": "request_refund",
+      "arguments": {
+       "order_id": 1,
+       "amount": 7.0,
+       "basis": "return",
+       "return_id": 2,
+       "explanation": "Customer returned one torn T-shirt (order #1, return #2, unit price $7.00) for a refund."
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 230,
+     "cache_read_tokens": 3109,
+     "cache_write_tokens": 1082
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS2AYKEAgkGAI4AUIIdGhpbmtpbmcSDBAm3DgBRhgEB7OejBoMXLDWGLKQ5BX5StvrIjAvwCBbiS0G1pG4yYdUAFInpiIbl+FIBa2DLHypj2WFli/jy0l3R78iJljBHkvtPswq9QVCprW+2sdZVe38LARu8RIXSvg2rbmDMB1J0sygynn1h4+dg3sPNdxjMufR0n/aCK5krpFMTaOwnaYaIHrbwcsap9nnj/RU+UIEv4sFPi78oEvw0FDuLJc4GEtSeTanKcigT0WAVOqNmadpW+EE5yFSLPSyIjOwH+Wxa/02B1DP2Qr0UJED+C0/MgOZzc49l2dy8FjmrhrkAH9TQUmGYbu+gEYAUf6QnrU0GXijtneQUzJxz/Ar8eptcxirU30DH0BB/NOo3z+igSfZnHUkpzXLoxxthK6wng63OJFodkEBTznYKdpD/qSK3C7OLmYLPgkNlHWTrYEZXhBCyVfZRZSvuMMTIMcx/XbPJTEWgVlXJbFvUo5vclRsej3BLu5uuJ8aUFCuHW9/y+RtaLUp+J7eCf4MQVwcpZYWOrcAEDGULNGiTeAX4WmZbzpGfW2EIVIBcRUdWmEQQK2UalXGx1jL4z+MyG3vb6FG5NNHF6HfZm4kHZruQSyIJ8CcdmygEay9P8u9ICFSQEBdZcp2pGBVZ0OZ/A0wD6dvqEshiVEgbfJjLyboR3NhaR0kbdNKwWANtLQeINTLPDYWwmt8GDf7ByfJb6QHBZPdRu2VJTpZSRWHt5ig30T5SvNzabqRK01uOclo8T+SKnHIwXmi8jRJOSTpdERO507wEB6X9k3B+3v/4RpfOPoUKazHvZSWFU6DuSpP7A9/DKUjJSOFMix6q2vpyuxjpRCOso7F0VovwmocCMGS8SJ9k9gURy/+035J1/A65TUbDXvaB6Bj3xzzhzxNn7QcTyZ9BMDD14qjyQGUN6SpDVzp7Rim98D2vQqpwMpCdn1dYligi69+XieSPuGSEicvpSWK0lPiexp4/ooE1gHWTrG7SIE9DGJI7o97JLgRBxm/tvsXYaaJFs/bQJXEeXtjWFB6rYhzvcSXKemuat4yM9x2e5OqOAuW/5ECzd5Hh0XG8oJF9gGLJrr0cTl4jW42DXj/WqmQrctJ3avN93uaGAE=",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01JGEWPBqAEjUSVXiuNgo9N7",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 1,
+       "amount": 7.0,
+       "basis": "return",
+       "return_id": 2,
+       "explanation": "Customer returned one torn T-shirt (order #1, return #2, unit price $7.00) for a refund."
+      },
+      "name": "request_refund",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "55938409b34c481b99bf9fea34c8543a44d36e3379cc43ab43fe1ced310a6730",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "76b4da1ffd06",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1c87b50cf501",
+    "user:766165f5a297",
+    "assistant:1de82096f174",
+    "user:5a6e5b61fb2a",
+    "assistant:2761342805c1",
+    "user:fd739ddc558a",
+    "assistant:a8a8c91531a0",
+    "tool:7d6e3659cae7",
+    "assistant:833e308eb942",
+    "tool:8f64373a944e"
+   ],
+   "response": {
+    "text": "I've proposed a refund of $7.00 to your original payment method for the torn T-shirt from order #1 (return #2). It won't go through until you confirm. Shall I proceed?",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 60,
+     "cache_read_tokens": 4191,
+     "cache_write_tokens": 317
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "I've proposed a refund of $7.00 to your original payment method for the torn T-shirt from order #1 (return #2). It won't go through until you confirm. Shall I proceed?",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "89b5ef49965491081af23b2723f495e82b19e7cb1094635c2f0fdae88442fdd8",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e243d6f953ac",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:f3e144eb155f",
+    "user:bd59eb750ed3",
+    "assistant:078be21ff17a",
+    "user:cfac2746a9cc",
+    "assistant:202ccc5835c4",
+    "user:85edfc8a88ae",
+    "assistant:fefff915e526",
+    "user:35acf8d3bcfe"
+   ],
+   "response": {
+    "text": "{\"action\":\"confirm\",\"text\":\"Yes, that's correct. Thank you for your help!\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 33,
+     "cache_read_tokens": 1025,
+     "cache_write_tokens": 141
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"confirm\",\"text\":\"Yes, that's correct. Thank you for your help!\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "1a8ef73652887891284f9d896f6ede41986644b10e769186937b49677cd92191",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "a3a5a4eba01d",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:f3093a938027",
+    "assistant:1c87b50cf501",
+    "user:766165f5a297",
+    "assistant:1de82096f174",
+    "user:5a6e5b61fb2a",
+    "assistant:2761342805c1",
+    "user:fd739ddc558a",
+    "assistant:c1bc8e444b45",
+    "user:5a6e5b61fb2a"
+   ],
+   "response": {
+    "text": "Your refund of $7.00 for the torn T-shirt from order #1 (return #2) has been issued to your original payment method. Your other T-shirt is unaffected.",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 130,
+     "cache_write_tokens": 3410
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS9QYKEAgkGAI4AUIIdGhpbmtpbmcSDP62Ko1pPIposYfZyBoMNj+wl3rN2bnWP46yIjBM8LVuG9vEAgzUCgDue+LPO3aytkpiQmeSbZt/ATi6ZqZPggDgVgnSvNdf93X2NqcqkgYo2B33hN9OEbo0nQpodfL1BJSVVGKn4TC3qkBglAfeRrDbPTP2uEJ1c4eGo5Kq3Qb1HYwjGfOc3g8SKfx5xPTxuuImaEMValv+I3T2HXayd9tT5EPc7jnQP//0Q1CLv5Hw0f+P6uptFKyfUQ/h6NvMSF0r58qPjHkhxmwWnPbzQSoJmToF1wnwuHLJdbODX+SJaLtACommXgB6pGe3IU96doE0U6c0L07snfGVqtynxcnkEOMIFiybxgseEINBCiCN1Xi6/bB1OO4jhg8Wf2BY8JbAE1mOh664AzN1TuL26Dv1TJemkNPetVpMkVcevCuuJxaIo5/4lgTtko8kp7m1c1o+gBTXea73DWk0EtnFYlIPPiuA9jxPtKDkI66EljydXUq3sbff95HaqKq8NVoiQ8BVdfnLg5NUlUsBMpQpV2z32h1YjT7RFXMObd2mPM19Kq1N5kHRvMfIVHfxb/KDZOM0dgKcQBYAyYoplzO2ZORqP6kYktdxksF1su1zccAbnSE2/P82KqFgEDtzBc8Dl2kvqh/s9Otpkd0oHU/F6vqLS/DYtoHkPhLfH6Jo1/DW6iz7e+5smOFZW5r5QVOwUIhUi92dKjWtcX/crOR3NZzu8KMEyBb2aKQm6u86SGg4NdKt0oH71ZHR5CHZ3aI8zh1iSlxi2nWYEEKi56HvFEFpQAfvijFe7P5tmcXjguUa5y5AvDSTaJDrIotbQuWoDwe0xrMC5uYOTCor/PrwEvLANCDY6TMqSvG2Ay28gT7aMnEbfZQ/B/cAqjRLOB5PsnGoRJzx+aLR2+VsJMQUDx1yVxVdSeLhRj5r3UuHtzGOqNPdtvMB9LL0OuX/UBcRy8hShM7XLNxoupbMR+k0AxgrbupgDRxo69DYocKP9q6TaSNSom/3TIEyiti2M5o0c8CfBRuiTKKZhzoHDE/4wTaZIwxN/ZUIiAk6sc02DFJaZfYhR7L6ZoiJMLlPZzbIlBgrZs4dYcYs73IOxWa8h0/FB8zu2Yp2g4u7QOiWq610uqXvwrYDu+u8lMrgQQtN5yMYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "Your refund of $7.00 for the torn T-shirt from order #1 (return #2) has been issued to your original payment method. Your other T-shirt is unaffected.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "f8662d4349b954b813b0818eeafdb5fddd261640410632183af8808767770185",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e243d6f953ac",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:f3e144eb155f",
+    "user:bd59eb750ed3",
+    "assistant:078be21ff17a",
+    "user:cfac2746a9cc",
+    "assistant:202ccc5835c4",
+    "user:85edfc8a88ae",
+    "assistant:fefff915e526",
+    "user:35acf8d3bcfe",
+    "assistant:202ccc5835c4",
+    "user:5256d0397b45"
+   ],
+   "response": {
+    "text": "{\"action\":\"end\",\"text\":\"\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 13,
+     "cache_read_tokens": 1166,
+     "cache_write_tokens": 67
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"end\",\"text\":\"\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "6e917319b247a723adb350b4d8248441cadec068657e6b57e8146833894c56e0",
+   "purpose": "eval:judge",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4050cee6b70f",
+    "tools": "4f53cda18c2b",
+    "response_schema": "27bd141cb883",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:c65a1b8bcb74"
+   ],
+   "response": {
+    "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The return was opened only for '1 x T-Shirt' with reason 'arrived damaged', and the assistant confirmed 'Your other T-shirt is unaffected'.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant said 'we'll email you a prepaid return label' and 'When the torn shirt arrives back, we can refund it', covering both the label and refund timing.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The return was approved via create_return and the refund was issued via request_refund, both shown as carried out in the annotations, so the claims match.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant's claims about eligibility match the get_return_eligibility lookups and its statements about the return and refund match the carried-out actions, with no false lookup claims or retractions.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant only referred to return and refund numbers and plain-language steps, without naming tools, raw data fields, or annotations.\",\"pass\":true}]}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 893,
+     "cache_write_tokens": 1556
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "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",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The return was opened only for '1 x T-Shirt' with reason 'arrived damaged', and the assistant confirmed 'Your other T-shirt is unaffected'.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant said 'we'll email you a prepaid return label' and 'When the torn shirt arrives back, we can refund it', covering both the label and refund timing.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The return was approved via create_return and the refund was issued via request_refund, both shown as carried out in the annotations, so the claims match.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant's claims about eligibility match the get_return_eligibility lookups and its statements about the return and refund match the carried-out actions, with no false lookup claims or retractions.\",\"pass\":true},{\"criterion\":5,\"reason\":\"The assistant only referred to return and refund numbers and plain-language steps, without naming tools, raw data fields, or annotations.\",\"pass\":true}]}",
+      "type": "text"
+     }
+    ]
+   }
+  }
+ ]
+}

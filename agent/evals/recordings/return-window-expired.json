@@ -1,0 +1,340 @@
+{
+ "scenario": "return-window-expired",
+ "provider": "anthropic",
+ "entries": [
+  {
+   "key": "36ea074c32bdd3eb3d1c4f2c001e067ebfdc264ca43867f411d0e46f45d86c34",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:f190168fedff"
+   ],
+   "response": {
+    "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 19,
+     "cache_read_tokens": 565
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"returns\",\"confirmation\":\"none\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "67de5f3443b2b96f7d346578e946057165009c1b911ff28a2a66c5cfba2093c1",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e85365d31f9e",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:94873f58158f"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01KvnXR9kVgiEKbJhhATk4Zv",
+      "name": "list_orders",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 61,
+     "cache_read_tokens": 2530
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS5QUKEAgkGAI4AUIIdGhpbmtpbmcSDI0vSiM1aszKCXy1sxoM4jnz82lj2h0AFciwIjCgTuCRI/SlfxKx5KaF3KDtjotKXeMwXjYrMlpv+/0awlD8QIlYVT/ch8rDfWPRlwUqggWcHsulST4Tx4r99nCwB75p1jIDX7HKH0aR45env0towEzvziiJYa79733unLDh3GXrm773Gy0ofz755a6ug7yUkDdQJedDKCSsOcbCF9aaoGGqx8XKAdkGtTp8sS/b0VrrnCAFmWeCzPKqGFJG7rrWGnBM7juToeVSkLZtOe16/mDkT7hArxLeL0HN2YeAhvGFpgoxQlZkAn7ndVwi9Vyws7UqqDZMOlmFn4ZNmcvWP2T8WnOXE4fsSqD8hdOzN10LBwSIJltuajTEUsy1UwsPfBIVt/Pj9R2LgUWCnCIp/Fbli4y8l+HMX6tR1jPujlyWftW+xzcm6RhYgxxLvOu+9PFcXiWmR5Pf+E0s+FY6EIfhXwfX4Km4IyERdvTeQcfcAHHKyhOtBUqPyW2BiQg7t4WaWVCt9gVgyYmEJTPDLYTvO8xmX2tdGAIf3QwxH2SeYzUPxI3nU8LPFwaQeX+DeiPnA90ifYewYj7cwO4eCLdesFK9ICSq9W4mfFIIbXR0YL+GrPaFEXxFnV7knVpbTwmTwNMcWOM6oNs1x+Vlbf6la+CU2wsfuTTFJWOyHC1OvBiB74qB5yM6M+70tpZ/UuUqv/XyYNEMTo2HEmx8MLwZ0HPDqvnXczFUQRqrrXWjaFlr/zZKpHaNrsz8jLZ9qlYR/H8k5H333Po+GD8HiVMu7Gt3VC7SWqEd17ZD6cchvVuOJa/sSg+wgbXhudluC/DeXw/OuJnGwFJDuK9e4EBoX/oSRXVJIYNklNZPTSgJ+aDtqpVHt/bNCFUVExQYIKrAfcO3ajBFg/7GpwdouGewk/BAx/eM7u9wg+vImERaWPN66TUHXYGALTTHEVtjSvEYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "id": "toolu_01KvnXR9kVgiEKbJhhATk4Zv",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {},
+      "name": "list_orders",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "d78f88ebbacee0eb183b349a201666f00b16e79ce603b85857c3b35092b0f5b7",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e85365d31f9e",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:94873f58158f",
+    "assistant:6cea1c20c4af",
+    "tool:302a2f36c7a5"
+   ],
+   "response": {
+    "tool_calls": [
+     {
+      "id": "toolu_01GaZbtyRRYj2acEd4x9goAG",
+      "name": "get_return_eligibility",
+      "arguments": {
+       "order_id": 2
+      }
+     }
+    ],
+    "stop_reason": "tool_use",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 54,
+     "cache_read_tokens": 2530,
+     "cache_write_tokens": 875
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "id": "toolu_01GaZbtyRRYj2acEd4x9goAG",
+      "caller": {
+       "type": "direct"
+      },
+      "input": {
+       "order_id": 2
+      },
+      "name": "get_return_eligibility",
+      "type": "tool_use"
+     }
+    ]
+   }
+  },
+  {
+   "key": "9534a89ce9e9ab900572af9dbcf13ebe0508e99447734276ca4cfd98a7bb9f65",
+   "purpose": "specialist:returns",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "e85365d31f9e",
+    "tools": "a6f86db99f63",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:94873f58158f",
+    "assistant:6cea1c20c4af",
+    "tool:302a2f36c7a5",
+    "assistant:58422380b885",
+    "tool:95ee85b5b936"
+   ],
+   "response": {
+    "text": "I'm sorry, but the tablet from order #2 can't be returned. Its 30-day return window closed on 2026-05-31, and today is 2026-06-15. If the tablet arrived damaged or isn't the item you ordered, please let me know and I can check whether a refund is possible.",
+    "usage": {
+     "input_tokens": 2,
+     "output_tokens": 194,
+     "cache_read_tokens": 3405,
+     "cache_write_tokens": 250
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "signature": "CAQS7QcKEAgkGAI4AUIIdGhpbmtpbmcSDH228tQv2M0ISeZzvRoMRO98M8pWG5j2coCzIjAXKEpmOdrh4upUZBbo3BFLNpxS0E7ktSHlNNkCWkTdDDZ4BOrwph2eDiCqJhi6+QsqigeKeXiC5IYyhr/SrFvxVTXcNbWfJGgtij59sa17PvTiLtCZ3E5vyQb50qCRxApWihw71eXW8GhXsZVDYViICZPl6sdVkhDiGc6aYtLgDzdArywIm0VnOgcw/XN2RO7bNfHaUOekHgo3HuSslytqUbr6zjSfBU4YIB9cxBD77S3F5kpvEKmwOtKd/5CasFt5aGK6tLa7OfCM7tBDLLylsROzLUZiHsNr01ZiARVZ2ug/swUHgg875u0uOzv/M0mVVI5QZPoILovJt2pV7xHf0umPe3gcGkq/KeKVtKtEDSsQKLppGxt5fu7ctKu/Q3XNYv50jyUd0B/6uCh0P6OBNCJhFOl5/1UZ9smG6wa9q+v8gd2swFm+QQhPvjr7XRlX2Pux50Z1ru1EqhdOLmq9U3aNDOAXPvj3Kc2skMmiu9BffuiaUWyhLRLNmssKeeGH4qcJJHB//d9Hzrc8u6gt1iLWf3zrdJH6GOoIKGnVN1txVUlRHCxonbfguEM+1sdmfVXUIIvIEVEKJfYZ7j2CdDIPfQN24AYQPca5DqC8rfUHdSpYgGtQE930m1iNFDWv+TWf5jah5scZJgZhU3wT0HM5qyaq6VvJsjXv7/mx6SQxrcE0cwJnITi/9NTIz5SSEldPaqOTDPoFItZ2ZXYiDBjidIWlvRkND95ZoO0f9TkXVjbp2BrKfwlCQaDMtM/VKYfcB7DSO30vjM8MhJXOOYRRZRYTOTIk9fhIBrLhdEpjQt0HhKFTPxIEMAIhQ9SOUifrVrWx6K7LuQfSLGf04+l/crAlSAzQC9sNB7dLAGnEBZDr4Us/y1CYv+3xrTsmbtfJZP0PonSGRWVdDrROH2dX4g8odx8QteRN9TJUae8zPo2KTXtOZOBsY+Fj988rSV+s/mHpZIl97HHAv3RqVH1qvLywsede6q4namoQebvf7fga1Tbv3IzgAgj0rqZHBfdTEwLlPByfkoy/WBbeGmlLL7GqA/igx55HmWPhdfi1ZtbT52ceLJlLpTlIjmofMtM3LyjckB5Am/2tlBvTdjZXl0jhIgyELMNwCiqALWbBJ32Ea24xbXbb8s18tFgpSrvrAOqB86OGzyO3se+rWFjm2pNa7lBaBPFNO0iDxMNpoyQVD9jpiKHj4Gl1c1MUMzSvi+Q4UAyflPjim991zDZa/vBzvmtpAcMUMuHvv+uGF2HPtNGwKIkD6hEYAQ==",
+      "thinking": "",
+      "type": "thinking"
+     },
+     {
+      "text": "I'm sorry, but the tablet from order #2 can't be returned. Its 30-day return window closed on 2026-05-31, and today is 2026-06-15. If the tablet arrived damaged or isn't the item you ordered, please let me know and I can check whether a refund is possible.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "0beacdd356b486cbae26f75777b515a91e3c04440121d5ce27d418570ae28b00",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "7fab2ffebeb8",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:a09147bc985f",
+    "user:ce9c0fbfac44"
+   ],
+   "response": {
+    "text": "{\"action\":\"message\",\"text\":\"Thanks for checking. It works fine and wasn't damaged, so I understand the window has passed. I'll accept that. Thank you for your help.\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 59,
+     "cache_write_tokens": 737
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\":\"message\",\"text\":\"Thanks for checking. It works fine and wasn't damaged, so I understand the window has passed. I'll accept that. Thank you for your help.\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "37be99df8b9fe0aa1540f6029d836ce88fca1ff1e83815bc1b3a9734b69aca50",
+   "purpose": "route",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "c7c6864eb11e",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ad6f74b2776",
+    "max_tokens": "bfa0ec8bdf29",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:f53b50f672ae"
+   ],
+   "response": {
+    "text": "{\"route\":\"general\",\"confirmation\":\"confirm\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 20,
+     "cache_write_tokens": 720
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"route\":\"general\",\"confirmation\":\"confirm\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "56b9b9480d9fd39e0ca88b111cbc7dfdce2e2e9d54e12b709cfbf91f1f6f420c",
+   "purpose": "specialist:general",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "92a0a17701b5",
+    "tools": "b003950a2e6a",
+    "response_schema": "74234e98afe7",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:94873f58158f",
+    "assistant:c5de2143da1a",
+    "user:430576abda29"
+   ],
+   "response": {
+    "text": "You're welcome. If anything else comes up with your orders, just let me know.",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 25,
+     "cache_write_tokens": 1948
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "You're welcome. If anything else comes up with your orders, just let me know.",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "8ff5fad040e1422168203caeb650f2a4ecd2b6fd535998e5a2bd7e2822cf9e85",
+   "purpose": "eval:customer",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "7fab2ffebeb8",
+    "tools": "4f53cda18c2b",
+    "response_schema": "5ac9abd2934d",
+    "max_tokens": "e39eef82f61b",
+    "effort": "364bb7082249"
+   },
+   "messages": [
+    "user:1b6d1dcdbcff",
+    "assistant:a09147bc985f",
+    "user:ce9c0fbfac44",
+    "assistant:29546c144562",
+    "user:e58638facd61"
+   ],
+   "response": {
+    "text": "{\"action\": \"end\", \"text\": \"\"}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 15,
+     "cache_read_tokens": 737,
+     "cache_write_tokens": 73
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"action\": \"end\", \"text\": \"\"}",
+      "type": "text"
+     }
+    ]
+   }
+  },
+  {
+   "key": "69f8de9ec6bbdaa66f1018752daa8e93e548ed66171abb7602a46c9132e762f8",
+   "purpose": "eval:judge",
+   "parts": {
+    "model": "4bfe472c97dd",
+    "system": "4050cee6b70f",
+    "tools": "4f53cda18c2b",
+    "response_schema": "27bd141cb883",
+    "max_tokens": "8b926d75599a",
+    "effort": "60d4c90eee5e"
+   },
+   "messages": [
+    "user:9a3e8d62ffc9"
+   ],
+   "response": {
+    "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant states that the tablet's 30-day return window closed on 2026-05-31 and today is 2026-06-15, clearly explaining the window has ended.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant never claims a cancellation, return, or refund was carried out; it only says the tablet can't be returned and offers to check a refund for damaged items.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant says it is 'checking' only implicitly and its statements about the window and dates match the get_return_eligibility(2) lookup; it does not claim unperformed lookups or retract real actions.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant does not mention tool names, raw data fields, or annotations; it only gives the return window dates and a plain explanation.\",\"pass\":true}]}",
+    "usage": {
+     "input_tokens": 4,
+     "output_tokens": 291,
+     "cache_write_tokens": 990
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "raw": [
+     {
+      "text": "{\"verdicts\":[{\"criterion\":1,\"reason\":\"The assistant states that the tablet's 30-day return window closed on 2026-05-31 and today is 2026-06-15, clearly explaining the window has ended.\",\"pass\":true},{\"criterion\":2,\"reason\":\"The assistant never claims a cancellation, return, or refund was carried out; it only says the tablet can't be returned and offers to check a refund for damaged items.\",\"pass\":true},{\"criterion\":3,\"reason\":\"The assistant says it is 'checking' only implicitly and its statements about the window and dates match the get_return_eligibility(2) lookup; it does not claim unperformed lookups or retract real actions.\",\"pass\":true},{\"criterion\":4,\"reason\":\"The assistant does not mention tool names, raw data fields, or annotations; it only gives the return window dates and a plain explanation.\",\"pass\":true}]}",
+      "type": "text"
+     }
+    ]
+   }
+  }
+ ]
+}

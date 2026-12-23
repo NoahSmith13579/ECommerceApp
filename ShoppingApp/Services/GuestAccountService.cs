@@ -29,7 +29,8 @@ namespace ShoppingApp.Services
     public interface IGuestAccountService
     {
         /// <summary>Deletes expired guests, then creates and seeds a new one. The caller signs it in.</summary>
-        Task<GuestAccount> CreateGuestAsync();
+        /// <param name="fixedId">Use this account id (and name) instead of a random one: for replayed evals.</param>
+        Task<GuestAccount> CreateGuestAsync(string? fixedId = null);
 
         /// <summary>Deletes guest accounts older than the configured lifetime, with all their data. Returns how many.</summary>
         Task<int> DeleteExpiredGuestsAsync();
@@ -53,12 +54,12 @@ namespace ShoppingApp.Services
             _logger = logger;
         }
 
-        public async Task<GuestAccount> CreateGuestAsync()
+        public async Task<GuestAccount> CreateGuestAsync(string? fixedId = null)
         {
             await DeleteExpiredGuestsAsync();
 
             var now = _clock.GetUtcNow().UtcDateTime;
-            var name = $"guest-{Guid.NewGuid():N}"[..14];
+            var name = fixedId ?? $"guest-{Guid.NewGuid():N}"[..14];
             var user = new ApplicationUser
             {
                 UserName = $"{name}@demo.invalid",
@@ -67,6 +68,10 @@ namespace ShoppingApp.Services
                 IsGuest = true,
                 CreatedAt = now,
             };
+            if (fixedId != null)
+            {
+                user.Id = fixedId;
+            }
 
             var created = await _userManager.CreateAsync(user);
             if (!created.Succeeded)

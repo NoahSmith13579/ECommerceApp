@@ -25,6 +25,8 @@
   <ItemGroup>
     <!-- Customer-facing policy documents: served on /Help and searched by the support agent. -->
     <Content Include="Policies\**\*.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Settings of the shop that evals are replayed against; never deployed. -->
+    <Content Update="appsettings.EvalFixed.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
   <ItemGroup>

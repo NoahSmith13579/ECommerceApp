@@ -525,6 +525,7 @@ async def test_a_trial_fails_when_the_agent_does_the_wrong_thing():
         route("orders"),
         call("get_order", order_id=1),
         reply("Your order is on its way."),
+        route("orders"),
         reply("OK."),
     )
     result = await run_trial(

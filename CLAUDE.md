@@ -15,7 +15,8 @@ evaluation harness that measures it. The roadmap is at the bottom.
     contract), the token handshake (`AgentTokenController`), `EvalController` (`/api/eval/reset`), `AgentApiSetup`
   - `Data/` – `ApplicationDbContext`, `DatabaseSetup.cs` (provider choice, migrate/seed at startup), `SeedData.cs` (catalog)
   - `Data/Worlds/` – deterministic seed histories: `OrderHistoryBuilder` (place/ship/scan/deliver/return/refund
-    primitives relative to a fixed `now`) and `DemoCustomerHistory` (one order per support situation)
+    primitives relative to a fixed `now`), `DemoCustomerHistory` (one order per support situation) and
+    `FixedWorld` (wipes the SQLite database so replayed evals see the same ids)
   - `Policies/*.md` – customer-facing policy documents (served on `/Help`, read by the agent later)
   - Chat widget: `Views/Shared/_SupportChat.cshtml` (in `_Layout`; rendered only when `SupportChat:AgentUrl` is
     set, `SupportChatOptions`) + `wwwroot/js/support-chat.js` (vanilla JS: token from `/api/agent/token`, kept in
@@ -42,8 +43,10 @@ evaluation harness that measures it. The roadmap is at the bottom.
     diff), `customer.py` (scripted or simulated customer; presses Confirm/Decline like the widget), `graders.py`
     (state + trajectory, incl. the confirmation invariant), `judge.py` (LLM judge on a transcript annotated with
     lookups/actions), `runner.py` (trials, concurrency, `--max-cost` cap), `metrics.py` (pass@1, pass^k, pass@k,
-    cost, latency), `report.py`; scenarios in `agent/evals/scenarios/*.yaml`, runs in `agent/evals/results/`
-    (ignored). Guide: `docs/evals.md`
+    cost, latency), `report.py`, `recording.py` + `smoke.py` (replayed conversations), `compare.py` (variants vs a
+    baseline, paired bootstrap), `probes.py` (guard on/off with a scripted bad model); scenarios in `agent/evals/scenarios/*.yaml`, variants in
+    `agent/evals/comparisons.yaml`, probes in `agent/evals/guard_probes.yaml`, recordings in
+    `agent/evals/recordings/` (committed), runs in `agent/evals/results/` (ignored). Guide: `docs/evals.md`
   - `Dockerfile` – the service image (non-root, one worker: limits and conversations are per process)
   - Tests in `agent/tests` use `httpx.MockTransport` (`fake_shop.py`) and `ScriptedProvider`, never a live shop
     or model; `scripts/smoke_live.py` drives a running shop, `scripts/chat_live.py` chats with it via a real model.
@@ -51,7 +54,8 @@ evaluation harness that measures it. The roadmap is at the bottom.
 - `infra/agent.bicep` – Azure Container Apps for the agent (scale 0–1, Log Analytics, file share for the budget
   ledger); `docs/deploy-agent.md` – one-time setup, costs, spend caps, operating it
 - `.github/workflows/master_ecommerceshoppingapp.yml` – .NET build + test and agent lint/types/pytest on PRs and
-  pushes; `agent-image` builds the container (and checks the Bicep) on every run, pushes to GHCR from `master`;
+  pushes; `agent-smoke` replays the recorded evals and guard probes against the shop (no credentials; deploys
+  need it); `agent-image` builds the container (and checks the Bicep) on every run, pushes to GHCR from `master`;
   deploys to Azure only from `master` (`deploy-agent` only when the repo variable `AGENT_CONTAINER_APP` is set)
 
 ## Commands
@@ -76,7 +80,16 @@ cd .. && agent/.venv/Scripts/pyright                                       # con
 .venv/Scripts/python -m uvicorn support_agent.app:app --reload --port 8000
 .venv/Scripts/python -m support_agent.evals list                    # eval scenarios
 .venv/Scripts/python -m support_agent.evals run [-k 3] [--tags adversarial] [--set orchestration=single]
+.venv/Scripts/python -m support_agent.evals compare [--variants single no-guard]
+dotnet run --project ../ShoppingApp --launch-profile eval-fixed      # the shop smoke and probes need (port 5098)
+.venv/Scripts/python -m support_agent.evals smoke [--record]        # replay (free) / re-record what changed
+.venv/Scripts/python -m support_agent.evals probes
 ```
+
+**Recordings:** any change to what a model sees (prompts, tool specs, policy texts, agent API responses, seeds,
+scenarios, judge/customer prompts, model or effort defaults) fails `agent-smoke` until `smoke --record` has been
+run and the changed `evals/recordings/*.json` are committed. Everything the agent reads must stay deterministic
+in the fixed world: take times from `TimeProvider`, give lists a stable order, no random values.
 
 Eval runs need the shop started with `Eval__Enabled=true Eval__ApiKey=local-eval --urls http://localhost:5099`
 (the CLI's defaults) and model credentials; a full k=1 run on Haiku costs about $0.06. New scenarios name only
@@ -193,3 +206,4 @@ Hosting: the .NET app runs on a **Windows** App Service plan. The Python agent s
 5. Eval harness – YAML scenarios, simulated customer, state/trajectory/LLM-judge graders,
    adversarial set, pass^k, cost/latency. *(`phase-5-eval-harness`)*
 6. Comparisons (single vs multi-agent, guard on/off, models) + replayed smoke suite as a PR gate.
+   *(`phase-6-comparisons`)*

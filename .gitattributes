@@ -61,3 +61,6 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Recorded model responses for the replayed eval suite: collapsed in pull requests.
+agent/evals/recordings/*.json linguist-generated=true
