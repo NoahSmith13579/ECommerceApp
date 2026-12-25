@@ -29,7 +29,7 @@ namespace ShoppingApp.Services
         public TimeSpan TokenLifetime { get; set; } = TimeSpan.FromMinutes(15);
 
         /// <summary>Agent API calls one user (token) may make per minute.</summary>
-        public int RequestsPerMinute { get; set; } = 120;
+        public int RequestsPerMinute { get; set; } = 40;
     }
 
     /// <param name="Token">Send as "Authorization: Bearer {Token}" to /api/agent/*.</param>
