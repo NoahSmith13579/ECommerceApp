@@ -52,6 +52,38 @@ public class Phase1HttpTests : IClassFixture<ShoppingAppFactory>
     }
 
     [Fact]
+    public async Task Customer_can_add_a_second_address_and_ship_an_order_to_it()
+    {
+        var (name, userId, _) = await DemoUserAsync(); // already has one address
+        var client = _factory.CreateClientFor(name);
+
+        var created = await ShoppingAppFactory.PostFormAsync(client, "/Address/Create", new()
+        {
+            ["Street"] = "2 Second St",
+            ["City"] = "Shelbyville",
+            ["Country"] = "USA",
+            ["ZipCode"] = "54321",
+        });
+
+        Assert.Equal(HttpStatusCode.Redirect, created.StatusCode);
+        var checkout = await client.GetStringAsync("/OrderViewModel/Checkout");
+        Assert.Contains("742 Evergreen Terrace", checkout);
+        Assert.Contains("2 Second St", checkout);
+
+        var secondId = await _factory.WithDbAsync(c =>
+            c.Addresses.Where(a => a.UserId == userId && a.Street == "2 Second St").Select(a => a.Id).SingleAsync());
+        await ShoppingAppFactory.PostFormAsync(client, "/ProductViewModel/AddItemToCart", new() { ["productId"] = "1" });
+        var placed = await ShoppingAppFactory.PostFormAsync(client, "/OrderViewModel/Checkout", new()
+        {
+            ["AddressId"] = secondId.ToString(),
+            ["TotalPrice"] = "0",
+        });
+
+        Assert.Equal(HttpStatusCode.OK, placed.StatusCode);
+        Assert.Equal(1, await _factory.WithDbAsync(c => c.Orders.CountAsync(o => o.UserId == userId && o.AddressId == secondId)));
+    }
+
+    [Fact]
     public async Task Customer_can_cancel_a_processing_order_and_double_submit_refunds_once()
     {
         var (name, _, orders) = await DemoUserAsync();

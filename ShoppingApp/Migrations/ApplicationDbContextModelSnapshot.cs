@@ -263,8 +263,7 @@ namespace ShoppingApp.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId")
-                        .IsUnique();
+                    b.HasIndex("UserId");
 
                     b.ToTable("Address", (string)null);
                 });
@@ -869,8 +868,8 @@ namespace ShoppingApp.Migrations
             modelBuilder.Entity("ShoppingApp.Models.Address", b =>
                 {
                     b.HasOne("ShoppingApp.Data.ApplicationUser", "User")
-                        .WithOne("Address")
-                        .HasForeignKey("ShoppingApp.Models.Address", "UserId")
+                        .WithMany("Addresses")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
@@ -1078,8 +1077,7 @@ namespace ShoppingApp.Migrations
 
             modelBuilder.Entity("ShoppingApp.Data.ApplicationUser", b =>
                 {
-                    b.Navigation("Address")
-                        .IsRequired();
+                    b.Navigation("Addresses");
 
                     b.Navigation("Orders");
 

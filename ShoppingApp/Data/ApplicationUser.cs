@@ -10,7 +10,7 @@ namespace ShoppingApp.Data
 
         public DateTime CreatedAt { get; set; }
 
-        public Address Address { get; set; }
+        public List<Address> Addresses { get; set; }
         public ShoppingCart ShoppingCart { get; set; }
         public List<Order> Orders { get; set; }
     }
