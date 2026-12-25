@@ -2,7 +2,7 @@
 
     python -m support_agent.evals list
     python -m support_agent.evals run [-k 3] [--only cancel-] [--tags adversarial] [--set guard_enabled=false]
-    python -m support_agent.evals compare [--variants single no-guard]   # against the multi-agent baseline
+    python -m support_agent.evals compare [--variants multi no-guard]    # against the baseline in comparisons.yaml
     python -m support_agent.evals smoke [--record]                       # recorded conversations, replayed
     python -m support_agent.evals probes                                 # what only the policy guard stops
 
