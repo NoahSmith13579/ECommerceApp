@@ -7,7 +7,7 @@ Nothing changes until the customer confirms, and an evaluation harness measures 
 
 (I built the initial shop a few years ago and thought it would be valuable to show my skills at integrating AI into existing codebases.)
 
-**[Try the live demo](https://ecommerceshoppingapp.azurewebsites.net)**(no sign-up required)
+**[Try the live demo](https://ecommerceshoppingapp.azurewebsites.net)** (no sign-up required)
 
 Note: The servers sleep when idle, so it can take a few minutes to load.
 
@@ -117,9 +117,9 @@ The full method, results and limits are in [docs/evals.md](docs/evals.md).
 
 ## Design decisions
 
-- **Authorization stays in the shop.** Every query is limited to the signed-in user, security never depends on the
+- **Authorization stays in the shop.** Every query is limited to the signed-in user, so security never depends on the
   prompt or the model.
-- **No agent framework.** The agent loop is small, and writing it myself keeps each step visible, testable and traced.
+- **No agent framework.** The agent loop is small, and custom code keeps each step visible, testable and traced.
 - **The agent is a separate service.** The shop works the same without it, and each is deployed separately.
 - **Spending is capped.** There are rate limits and daily budgets per customer and for the whole service, as
   anyone can use the demo.
@@ -179,10 +179,10 @@ To run the tests, use `dotnet test ShoppingApp.sln` from the root and `.venv\Scr
 | [docs/deploy-agent.md](docs/deploy-agent.md) | Deployment, costs and spending limits |
 
 
-## Use of AI Agent
+## How I used AI
 I built the initial shop a few years ago by hand, but I used Claude Code to make most of the changes for the agent.
 
-I proposed the multi-step development plan of the shop support agent and had Claude Code implement it while making changes as needed.  For example, when implementing the api, it did not make the transactions idempotent and I had to correct it as this is a big design flaw in an e-commerce platform. I also chose what models to compare, how to compare them, and the eventual final chosen agent model.
+I proposed the multi-step development plan of the shop support agent and had Claude Code implement it while making changes as needed.  For example, when implementing the API, it did not make the transactions idempotent and I had to correct it as this is a big design flaw in an e-commerce platform. I also chose what models to compare, how to compare them, and the eventual final chosen agent model.
 
 ## License
 
