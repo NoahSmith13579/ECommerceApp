@@ -132,7 +132,8 @@ seeded account.
   produces bogus migrations.
 - After changing entities: add a migration, then `dotnet ef migrations has-pending-model-changes` must
   report no changes. If `migrations add` was only a probe, also revert `ApplicationDbContextModelSnapshot.cs`.
-- Azure SQL is serverless and auto-pauses; `Program.cs` returns a "waking up" 503 page on `SqlException`.
+- Azure SQL is serverless and auto-pauses; `DatabaseWakingUpMiddleware` returns a "waking up" 503 on
+  `SqlException` or EF's `RetryLimitExceededException`; keep it after `UseExceptionHandler`.
   So: **no timers or background polling of the database** – it would keep the database awake and cost money.
   Time-based behaviour runs lazily on read (see `FulfillmentSimulator`).
 - A new non-null enum/string column needs an explicit `defaultValue` in its migration for existing rows

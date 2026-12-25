@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
-using Microsoft.Data.SqlClient;
 using ShoppingApp.Api;
 using ShoppingApp.Data;
 using ShoppingApp.Services;
@@ -75,35 +74,6 @@ if (app.Services.GetRequiredService<AgentSigningKey>().IsEphemeral)
     app.Logger.LogWarning("AgentApi:SigningKey is not set; agent tokens are signed with a key generated at startup.");
 }
 
-// Graceful fallback while a serverless Azure SQL database resumes from auto-pause.
-app.Use(async (context, next) =>
-{
-    try
-    {
-        await next.Invoke();
-    }
-    catch (SqlException ex)
-    {
-        var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-        logger.LogWarning(ex, "Database warming up after idle...");
-
-        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-        context.Response.Headers.RetryAfter = "10";
-        if (context.Request.Path.StartsWithSegments("/api"))
-        {
-            // The agent's client retries 503s with backoff.
-            await context.Response.WriteAsJsonAsync(new AgentError("DatabaseWakingUp", "The database is resuming; retry shortly."));
-            return;
-        }
-        await context.Response.WriteAsync(@"
-            <html><head><meta http-equiv='refresh' content='10'></head>
-            <body style='font-family:sans-serif;text-align:center;margin-top:20vh;'>
-                <h2> Waking up the database...</h2>
-                <p>Please wait a few seconds and refresh the page.</p>
-            </body></html>");
-    }
-});
-
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -113,6 +83,9 @@ else
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// After the exception handler, so that it sees database errors first.
+app.UseMiddleware<DatabaseWakingUpMiddleware>();
 
 await DatabaseInitializer.InitializeAsync(app.Services);
 
