@@ -3,13 +3,25 @@
 
 name: Build, test and deploy to Azure Web App - ECommerceShoppingApp
 
+# Changes to documentation alone don't run this. The paths are listed one by one, never as '**/*.md':
+# ShoppingApp/Policies/*.md is part of the app (shown to customers, read by the agent, checked by tests).
 on:
   push:
     branches:
       - master
+    paths-ignore:
+      - README.md
+      - CLAUDE.md
+      - LICENSE
+      - 'docs/**'
   pull_request:
     branches:
       - master
+    paths-ignore:
+      - README.md
+      - CLAUDE.md
+      - LICENSE
+      - 'docs/**'
   workflow_dispatch:
 
 jobs:
@@ -225,6 +237,11 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: windows-latest
     needs: [build, agent-smoke]
+    # Shows the deployment on the repo page. Azure sees this job as 'environment:Production', not as the branch:
+    # the identity needs a federated credential for it, and the environment itself only accepts master.
+    environment:
+      name: Production
+      url: https://ecommerceshoppingapp.azurewebsites.net
     permissions:
       id-token: write # required for requesting the JWT
       contents: read
